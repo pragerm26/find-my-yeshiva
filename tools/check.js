@@ -56,13 +56,18 @@ const ws = Object.entries(wins).sort((a, b) => b[1] - a[1]);
 console.log(`${RN} random students: no path got stuck, ${rp.size} different sets of questions, ${ws.length} different winners; most common ${ws.slice(0, 6).map(x => x.join(' ')).join(', ')}`);
 }
 // Real people: 4 wobbly students per yeshiva. How often do they land on it, or near it?
-let coed = 0;
+let coed = 0; const never = [];
 if (does('people')) { wobble = 1; let first = 0, five = 0, near = 0, tot = 0;
-for (const y of Y) for (let i = 0; i < 4; i++) {
-  const c = run(ops => ops.map(p => [p, fit(y, p) + 2 * gauss()]).sort((a, b) => b[1] - a[1])[0][0], y).c, at = c.rank.findIndex(x => x.y.i === y.i), w = c.rank[0].y;
-  tot++; first += at === 0; five += at >= 0 && at < 5; coed += w.who === 'c' && y.v.R > 5;
+const real = y => run(ops => ops.map(p => [p, fit(y, p) + 2 * gauss()]).sort((a, b) => b[1] - a[1])[0][0], y).c;
+for (const y of Y) { let won = 0; for (let i = 0; i < 4; i++) {
+  const c = real(y), at = c.rank.findIndex(x => x.y.i === y.i), w = c.rank[0].y;
+  tot++; won += at === 0; first += at === 0; five += at >= 0 && at < 5; coed += w.who === 'c' && y.v.R > 5;
   near += dist(w, y);
+  }
+  // every yeshiva has to be a real possibility, not only for a perfect student
+  for (let i = 0; i < 30 && !won; i++) won += real(y).rank[0].y === y; if (!won) never.push(y.name);
 }
+console.log(never.length ? 'Never comes up for a real person: ' + never.join(', ') : 'Every yeshiva comes up for real people');
 console.log(`Real people: right yeshiva ${Math.round(100 * first / tot)}%, in the top 5 ${Math.round(100 * five / tot)}%, winner is ${(near / tot).toFixed(2)} points off on a scale; sent to a coed one by mistake: ${coed}`); }
-if (coed) process.exitCode = 1;
-process.exitCode ||= bad.size || words.length || miss.some(m => m[0] > 5) ? 1 : 0;
+if (coed || never.length) process.exitCode = 1;
+process.exitCode ||= bad.size || words.length || miss.length ? 1 : 0;

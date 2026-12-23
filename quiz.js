@@ -25,6 +25,9 @@ const SLIDES = {
 };
 // Knobs for the scoring: slide = how loud a slider is next to a normal answer, far = distance on the scales, tag = tags
 const TUNE = { slide: 2.6, slideTag: .8, far: 7, tag: 1.7, base: 2.2, len: .35, clue: 3, heat: 1.6 }; // clue = what was and wasn't picked
+// A small nudge for each yeshiva, by its place in data.js, so that every one really comes up. Made by tools/balance.js
+const BIAS = [9.1, -4.6, 11.5, 9.6, 10.6, -8.8, -12.3, -17.2, 3.9, 10.6, 15.7, -9.3, -9.2, -22, 2.1, -3.7, 13.3, -0.9, 7.6, -4.4, 15.9, 12.8, 9.2, 15.7, 15.9, 11, 15.4, -3.7, 8.4, 12.7, 1.3, 2.8, -13.2, 1.8, 0, 4.2, -20.2, 10.3, -18.7, -16.9, 1.6, -1.3, 3.9, -14.1, -1.5, -5.3, -23.1, -12.3, -24.1, -24.1, -5.3, 3.3, 4.5, -17.7, -19, -23.1, -7.9, -8.7, -4, 3.3, 1.6, -4.7, -5.2, 11.5, 14.7, 10.2, 7.3, 9.3, 12.4, 7, 6.4, 6.6, 8.1, 10.2, 8.4, 2.5, 4.2, 5.6, 2, 7.7, 15.9, 15.9, 14, 15.9, 14.5, 15.9, 8.7, 1.3, 15.9, 14.8, 15.9, 15.9, 4.8, 15.1, 15.9, 14.3, 15.9, 10.2, 15.9, 15.9, 11.7, 10.8, 9.1, -5.9, 15.9, 6.4, 7.2, 3.3, -12.8, -12.1, -13.5, -18.7, 0.1, -8.2, -7.8, -11.5, -7.4, -19.8, -12.7, -3.6, -17.9, -18.2, -14.5, -22.8, -17.5, -20.2, -22.8, 6.6, -16, -12.3, -11.4, -20.7, -11.1, -12, -17.3, -17.2, -19, -10.1, -13.6, -10.4, -5.8, -7.3, -15.7, -10.7, -12.9, -6.4, -2.1, -10.8, -17.8, -3.8, -9, -1.2, -6, -7.3, -7.4, 0.1, -1, -0.2, 3.2, -8.3, -4.4, 1.5, 2.7, 10.1, 6.6, 10.1, -2.5, -6, -13.3, 6.2, 10.8, 9.3, 10.4, 9.5, 2.4, 1.8, -5.3, -6.5, 5, 7, 11.6, -2.4, -16.8, -2.8, 3.2, -16.4, 3.1, 3.8, 11.4, 10.9, 4.9, 7.3, 12.3, 7.8, -1.1, 3.3, 2.6, -1.2, -0.4, -0.1, -1.8, 7.1, -4.3, -1.5, -0.3, 13.5, 5.4, 2.3, 2.8, 1.6, -1.8, 0.3, 3.8, 7.6, 9.7, 15.3, 4.9, 11.3, 5.6, 8.6, 7.8, -2.8, 12.2, 1.6, 6.7, 0.8, -0.6];
+_Y.forEach((y, i) => BIAS[i] ??= 0);
 const LEFT = 4.5; // coed yeshivas are only for people who land left of this on R
 
 const open = c => (c.u.R ?? 5) < LEFT && c.rank.slice(0, 16).filter(r => r.y.who === 'c').length >= 5;
@@ -432,7 +435,7 @@ function state(answers) {
     let s = 0, w = 0;
     for (const k in u) { const c = AXIS_W[k] * Math.min(1, .45 + d[k] * .2); s += c * (u[k] - y.v[k]) ** 2; w += c; }
     const far = w ? Math.sqrt(s / w) : 0, t = tagPts(y, T) / Math.sqrt(TUNE.base + y.tags.length * TUNE.len);
-    return { y, far, t, s: 60 - TUNE.far * far + TUNE.tag * t + TUNE.clue * L[y.i] + (direct[y.i] || 0) };
+    return { y, far, t, s: 60 - TUNE.far * far + TUNE.tag * t + TUNE.clue * L[y.i] + (direct[y.i] || 0) + BIAS[y.i] * Math.min(1, answers.length / 14) };
   }).sort((a, b) => b.s - a.s || a.y.i - b.y.i);
   const top = rank.slice(0, 16);
   const c = { u, T, land, rank, d,
@@ -531,4 +534,4 @@ function remark(answers) {
   return '';
 }
 
-if (typeof module !== 'undefined') module.exports = { fit, TUNE, SLIDES, FLOW, CARDS, DUELS, state, next, togo, percent, remark, tagPts, opts };
+if (typeof module !== 'undefined') module.exports = { BIAS, fit, TUNE, SLIDES, FLOW, CARDS, DUELS, state, next, togo, percent, remark, tagPts, opts };

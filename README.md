@@ -19,5 +19,6 @@ It is a joke quiz. The descriptions and the 0–10 scores are a friendly guess, 
 - `formats.js`: how each question looks (the departures board, the dorm, the page of Gemara).
 - `app.js` and `style.css`: the page.
 - `node tools/check.js`: checks that every yeshiva can still win and that no path gets stuck, and that no question asks about yeshiva directly. Run it after any change.
+- Every yeshiva has to really come up. `node tools/balance.js` shows how often each one does; `node tools/balance.js learn` tunes it again after you change yeshivas or questions.
 
 The one rule for questions: never ask about yeshiva. Ask everyday, silly things that give away a person's hashkafa and derech halimud.
