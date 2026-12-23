@@ -41,12 +41,16 @@ const MAP = (pins, label) => `<div class="map"><svg viewBox="0 0 800 390" role="
 const flyTo = (root, i) => { const pin = root.querySelector(`[data-pin="${i}"]`), pl = root.querySelector('.fly-by'); if (!pin || !pl) return; root.querySelectorAll('.pin').forEach(x => x.classList.toggle('on', x === pin)); pl.style.left = pin.style.left; pl.style.top = pin.style.top; };
 // Where on the map a yeshiva is: by state in America, one spot for Israel
 const STATE = { NY: [-74, 42], NJ: [-74.5, 40], MD: [-77, 39], PA: [-76, 41], OH: [-82, 41], IL: [-88, 42], FL: [-81, 27], CA: [-118, 35], CO: [-105, 40], MI: [-84, 43], WI: [-89, 44], CT: [-73, 42], TX: [-97, 32], MA: [-71, 42.5], TN: [-90, 35], GA: [-84, 34] };
-const spot = y => y.land === 'il' ? [35, 31.5] : STATE[(y.town.match(/, ([A-Z]{2})$/) || [])[1]] || STATE.NY;
+// an online school floats in the ocean
+const spot = y => /^Online/.test(y.town) ? [-42, 33] : y.land === 'il' ? [35, 31.5] : STATE[(y.town.match(/, ([A-Z]{2})$/) || [])[1]] || STATE.NY;
 
 // a picture on top, the answers under it
 const show1 = (q, B, cls, top) => `<div class="sc ${cls}"><div class="art" aria-hidden="true">${top}</div><div class="ans">${each(q, B, (o, n) => `<i>${o.e}</i><span>${h(o.t)}</span>`)}</div></div>`;
 
 const SCENES = {
+  newrule: { wall: '#c9d8ff', wait: 600, html: (q, B) => show1(q, B, 'plaques', '<div class="big"><b class="chew">📱</b><b>🕍</b><p class="bub">"BRRRING." (During the quiet part)</p></div>') },
+  friday: { wall: '#ffd98a', wait: 600, html: (q, B) => show1(q, B, 'pillows', '<div class="big"><b>🕯️</b><b class="chew">🍞</b><b>🕯️</b><p class="bub">"Wait. Something is missing."</p></div>') },
+  phone2am: { wall: '#b9b3ea', wait: 600, html: (q, B) => show1(q, B, 'claims', '<div class="big"><b>🌙</b><b class="chew">☎️</b><p class="bub">"Ring ring. It is 2 a.m."</p></div>') },
   leaf: { wall: '#b5e8c8', wait: 600, html: (q, B) => show1(q, B, 'slices', '<svg viewBox="0 0 260 150"><g stroke="#2a2147" stroke-width="4" stroke-linejoin="round"><ellipse cx="130" cy="106" rx="112" ry="36" fill="#fff"/><path d="M34 98q96-52 192 0l-96 40z" fill="#ffd166"/><path d="M28 100q102-62 204 0l-10 9q-92-50-184 0z" fill="#d98a3d"/><circle cx="105" cy="98" r="10" fill="#e8506e"/><circle cx="152" cy="96" r="10" fill="#e8506e"/><circle cx="130" cy="120" r="7" fill="#e8506e"/></g><g class="leaf"><path d="M130 88q-26-12-20-40 28 4 20 40z" fill="#4fae62" stroke="#2a2147" stroke-width="4" stroke-linejoin="round"/><path d="M130 88q-6-16-14-28" stroke="#2a2147" stroke-width="2.5" fill="none"/></g></svg>') },
   couch: { wall: '#ffd98a', wait: 600, html: (q, B) => show1(q, B, 'pillows', '<svg viewBox="0 0 320 150"><g stroke="#2a2147" stroke-width="5" stroke-linejoin="round"><path d="M62 134v12M258 134v12"/><rect x="48" y="18" width="224" height="86" rx="26" fill="#4d8fe8"/><path d="M160 20v60"/><rect x="50" y="76" width="220" height="44" rx="14" fill="#7db2f5"/><path d="M160 78v40"/><rect x="22" y="58" width="42" height="78" rx="20" fill="#4d8fe8"/><rect x="256" y="58" width="42" height="78" rx="20" fill="#4d8fe8"/></g><g fill="#2a2147"><circle cx="118" cy="52" r="5"/><circle cx="202" cy="52" r="5"/></g><path d="M148 60q12 12 24 0" fill="none" stroke="#2a2147" stroke-width="4" stroke-linecap="round"/><g transform="rotate(9 288 40)"><rect x="262" y="24" width="52" height="28" rx="6" fill="#ffe38a" stroke="#2a2147" stroke-width="3"/><text x="288" y="44" text-anchor="middle" font-weight="700" font-size="15" fill="#2a2147">SALE</text></g></svg>') },
   goat: { wall: '#cfe3a4', wait: 600, html: (q, B) => show1(q, B, 'claims', '<div class="big"><b class="chew">🐐</b><b>🍲</b><p class="bub">"Mehhh." (He is not sorry)</p></div>') },
@@ -99,4 +103,4 @@ function gauge(q, B, name) {
 SCENES.yiddish.live = SCENES.hebrew.live = (r, j) => r.querySelector('.nd').style.transform = `rotate(${[-62, 0, 62][j]}deg)`;
 const DUEL_SKINS = ['rope', 'doors', 'scale', 'chairs'];
 const WALLS = { sliders: '#a5e3e0', sliders2: '#ffcb9e', chavrusa: '#ffc2d4', duel: ['#b5e8c8', '#ffd98a', '#a9dcf5', '#d5c8ff'], blind: '#ffc2d4' };
-const AVATAR = { brisk: '🤔', mussar: '😔', sing: '🎸', halacha: '🥨', thought: '🐄', sports: '🏀', army: '🪖', big: '👥', small: '🍲', strict: '⏱️', chill: '🧊', college: '🧪', nature: '🐐', kabbalah: '🫖', tanach: '🗺️', volunteer: '📦', egal: '🥖', beginner: '🥁', heimish: '🍮', post: '🪑', kotel: '🚶', elite: '🧠' };
+const AVATAR = { renewal: '🪘', plural: '👬', brisk: '🤔', mussar: '😔', sing: '🎸', halacha: '🥨', thought: '🐄', sports: '🏀', army: '🪖', big: '👥', small: '🍲', strict: '⏱️', chill: '🧊', college: '🧪', nature: '🐐', kabbalah: '🫖', tanach: '🗺️', volunteer: '📦', egal: '🥖', beginner: '🥁', heimish: '🍮', post: '🪑', kotel: '🚶', elite: '🧠' };

@@ -27,6 +27,8 @@ const SLIDES = {
 const TUNE = { slide: 2.6, slideTag: .8, far: 7, tag: 1.7, base: 2.2, len: .35, clue: 3, heat: 1.6 }; // clue = what was and wasn't picked
 const LEFT = 4.5; // coed yeshivas are only for people who land left of this on R
 
+const open = c => (c.u.R ?? 5) < LEFT && c.rank.slice(0, 16).filter(r => r.y.who === 'c').length >= 5;
+
 const FLOW = [
 { id: 'land', q: 'You are at the airport. Where to?', o: [
   o('🕍', 'Israel! I clap when we land', {}, {}, 'You clapped before we landed. That is a safek bracha.'),
@@ -281,6 +283,33 @@ const FLOW = [
   o('📚', 'Keep it short. We have texts to study', { C: 9, M: 5 }, { thought: 4, academic: 3, egalish: 3 }, 'We need a tenth. You are holding a book. Close enough.'),
   o('🌊', 'No davening. We talk, on the beach', { R: 0, C: 9.5 }, { secular: 8, beach: 2, volunteer: 1 }, 'Someone brought a Bialik poem and a watermelon.', il) ] },
 
+// three for the open end of the map: they tell the movements apart without naming one
+{ id: 'newrule', q: 'Your shul needs a new rule about phones. Who decides?', when: open, o: [
+  o('📜', 'A committee writes a teshuvah. A second committee disagrees', { R: 1.8, S: 3 }, { conserv: 6 }, 'Both papers passed. Nobody knows about the phones.'),
+  o('🙋', 'Learn about it, then each person chooses', { R: .6 }, { reform: 6 }, 'You chose. Your phone is ringing.'),
+  o('🗳️', 'We vote. The past gets a vote too, not a veto', { R: .4 }, { recon: 7 }, 'The past voted no. It does not like the ringtone.'),
+  o('🧘', 'We breathe together until we know', { M: 9.5 }, { renewal: 7 }, 'It has been an hour. I feel wonderful. What was the question?'),
+  o('🍲', 'Invite one of each kind of Jew. Feed them. Wait', { R: 1.4 }, { plural: 6 }, 'No rule yet. But the soup got a standing ovation.'),
+  o('📖', 'Ask a rav. A brave one', { R: 3.3 }, { mo: 4, halacha: 2, conserv: -1 }, 'He said yes. He also moved apartments.'),
+  o('📱', 'What shul? We meet at a café', { R: 0 }, { secular: 7 }, 'The café has a rule about phones, too.') ] },
+
+{ id: 'friday', q: 'Friday night, everyone is here. What is still missing?', when: open, o: [
+  o('🎸', 'A guitar, and the one with the clap', { M: 7.5, R: .6 }, { reform: 5, sing: 1 }, 'You clapped on the wrong beat. With great feeling.'),
+  o('🎼', 'The right nusach. And page numbers, every two minutes', { S: 3, R: 1.8 }, { conserv: 5 }, 'Page 142. We are still on page 142.'),
+  o('🪘', 'A drum, and shoes are optional', { M: 9.7 }, { renewal: 6, arts: 1 }, 'I found nine shoes. I am worried about the nine.'),
+  o('📝', 'A poem in Hebrew', { Z: 7.5 }, { secular: 4, arts: 3, he: 1 }, 'It was about the sea. It is always about the sea.'),
+  o('🎶', 'Nothing. Just voices, in four parts', { M: 8 }, { sing: 4, egal: 2 }, 'The table is humming too.'),
+  o('🤟', 'Somebody signing the words, so everyone can follow', { M: 7 }, { deaf: 7, volunteer: 1 }, 'I learned "Shabbat shalom" with my hands. And "more kugel".'),
+  o('🤝', 'The neighbor who says he is "not religious"', { X: 6 }, { plural: 4, volunteer: 1 }, 'He came. He knew every song.') ] },
+
+{ id: 'phone2am', q: 'Your phone rings at 2 a.m. Who is it?', when: open, o: [
+  o('🏥', 'A family in the hospital. They want me there', { M: 7 }, { semicha: 3, pastoral: 4 }, 'You already have your shoes on. I like you.'),
+  o('🎓', 'A professor. She found a comma in an old manuscript', { C: 9.7 }, { academic: 5 }, 'It was a crumb. You are both writing a paper on it.'),
+  o('🎨', 'A painter with an idea about Bereishis', { C: 9 }, { arts: 5 }, 'The idea is a very big fish.'),
+  o('🧺', 'A neighbor. The food drive has 400 potatoes and no van', {}, { volunteer: 5, leadership: 2 }, 'You have a van now. It smells like potato.'),
+  o('🏕️', 'My army friends. They are making coffee on a hill', { Z: 8.8 }, { army: 4, nature: 3 }, 'You went. In pajamas. The coffee was mud.'),
+  o('🤔', 'My friend, who can\'t sleep because of free will', {}, { thought: 5 }, 'He chose to call you. Or did he?') ] },
+
 { id: 'hebrew', q: 'How is your Hebrew?', when: c => c.land !== 'us' && some(c, 'he') && !lead(c, 'yid'), o: [
   o('🗣️', 'I argue with taxi drivers and win', {}, { he: 4 }, 'Nobody wins. But I respect it.'),
   o('📖', 'I read fine. I speak like the Mishnah', {}, { he: 1 }, 'You asked for a bus in Aramaic.'),
@@ -328,6 +357,8 @@ const CARDS = [
   ['tanach', 'Elisha, 19', 'Has found a chiasm. It is always a chiasm. This one is actually a chiasm.', { tanach: 3 }],
   ['volunteer', 'Benny, 20', 'Late to learn with you because he was delivering food to a widow. You can\'t even be mad.', { volunteer: 3 }],
   ['egal', 'Rachel, 27', 'Will learn with anyone, footnotes everything, and brought a babka.', { egal: 3, lib: 1.5 }],
+  ['renewal', 'Reb Barry, 58', 'Brought a drum to the silent part. Says the drum was being silent.', { renewal: 4, arts: 1, sing: .5 }],
+  ['plural', 'Gil and Yossi, 25', 'One keeps Shabbos and one drives on it. They have shared one Gemara since the army.', { plural: 4 }],
   ['beginner', 'Tyler, 26', 'Was a drummer until March. Asks the question everyone else is too scared to ask.', { beginner: 3, kiruv: 1.5 }],
   ['heimish', 'Chaim Yida, 22', 'Says "geshmak" forty times an hour. Somehow every time is different.', { heimish: 3, yid: 1.5, chas: 1 }],
   ['post', 'Reb Aryeh, 41', 'Same seat for nineteen years. The seat is named after him.', { post: 3, gap: -2 }],
@@ -437,7 +468,7 @@ function next(answers) {
     else if (q.deep || seen(q.id) || (q.when && !q.when(c))) continue;
     if (q.kind === 'swipe') {
       const rs = c.rank.slice(0, 24);
-      const cards = CARDS.map(k => [k, spread(rs, r => tagPts(r.y, k[3]))]).filter(x => x[1] > 0 && (x[0][0] !== 'egal' || (c.u.R ?? 5) < LEFT)).sort((a, b) => b[1] - a[1]).slice(0, q.n).map(x => x[0]);
+      const cards = CARDS.map(k => [k, spread(rs, r => tagPts(r.y, k[3]))]).filter(x => x[1] > 0 && (!['egal', 'renewal', 'plural'].includes(x[0][0]) || (c.u.R ?? 5) < LEFT)).sort((a, b) => b[1] - a[1]).slice(0, q.n).map(x => x[0]);
       if (cards.length < 3) continue;
       return { id: q.id, kind: 'swipe', q: q.q, hint: q.hint, cards, c };
     }
