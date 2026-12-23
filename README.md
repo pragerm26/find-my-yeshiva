@@ -1,11 +1,12 @@
 # Find My Yeshiva
 
-A funny quiz that matches you to one of 214 real yeshivas in Israel and America.
+A funny quiz that matches you to one of 206 real yeshivas in Israel and America.
 
 **Play it:** https://pragerm26.github.io/find-my-yeshiva/
 
 - The questions change with your answers. After every answer all the yeshivas are ranked again, and that ranking picks the next question, the choices in it, the chavrusa cards, the this-or-that rounds and the secret letters.
-- From Brisk to YCT: Litvish, chassidish, Chabad, Breslov, Sephardic, hesder, Modern Orthodox, rationalist, kiruv, open and egalitarian. Mostly men's yeshivas, plus some for women and some for everyone.
+- Five deep questions (hashgacha, daas Torah, the goat who ate your cholent) are picked from eleven: whichever split your front-runners best. What you did not pick counts too.
+- From Brisk to YCT: Litvish, chassidish, Chabad, Breslov, Sephardic, hesder, Modern Orthodox, rationalist, kiruv, open and egalitarian. Men's yeshivas, plus six coed ones on the far left. A coed one only comes up for somebody who answers that way.
 - Plain HTML, CSS and JavaScript. Nothing to install, and it saves and sends nothing about you.
 
 It is a joke quiz. The descriptions and the 0–10 scores are a friendly guess, not a ranking and not advice. No yeshiva here asked to be in it or approved it. Found a mistake? Open an issue.

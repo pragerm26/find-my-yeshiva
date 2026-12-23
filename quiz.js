@@ -9,30 +9,39 @@ const o = (e, t, v = {}, g = {}, say = '', show) => ({ e, t, v, g, say, show });
 // Rule: never ask about yeshiva. Ask everyday things that give away a person's hashkafa and derech halimud.
 // ctx helpers. c.T = tag points so far, c.u = the scales so far, c.has(question, option text start)
 const il = c => c.land !== 'us', us = c => c.land !== 'il';
-const man = c => c.who === 'm';
 const lead = (c, ...tags) => c.near(tags) >= .45;     // almost half of the front-runners are of this kind
 const some = (c, ...tags) => c.near(tags) >= .12;
 
+// Sliders: what each scale looks like from 0 to 10, and the tags the two ends lean to
+const SLIDES = {
+  I: { t: 'Your flight is six hours late', lo: { chill: 2, gap: 1 }, hi: { elite: 2, post: 1 }, lv: [['😴', 'Nap. Snack. Nap'], ['🥨', 'I know every snack at Gate 9'], ['📰', 'I read one article about a rabbi'], ['👀', 'A bit of learning, a bit of people-watching'], ['📖', 'Finally! Time to finish the perek'], ['🤝', 'I found a chavrusa at Gate 9'], ['🔥', 'What flight?']] },
+  S: { t: 'The sign says "No food in the library"', lo: { chill: 3 }, hi: { strict: 3 }, lv: [['🧆', 'I am holding a falafel'], ['🤫', 'A small snack. Very quietly'], ['🍬', 'A mint is not food'], ['🚪', 'I finish it outside, like a mensch'], ['🙅', 'I ate at home, to be safe'], ['☝️', 'I go talk to the falafel guy'], ['📏', 'I laminated that sign']] },
+  M: { t: 'The chazzan starts a very slow tune', lo: { lomdus: 1, rational: 1 }, hi: { sing: 3 }, lv: [['⌚', 'I check my watch'], ['🙂', 'I check my watch, but politely'], ['🎵', 'I hum along'], ['🎶', 'I do the harmony'], ['🙌', 'Eyes closed, shuckling'], ['🕺', 'I start a circle. Around the bimah'], ['😭', 'I am the chazzan. I am crying']] },
+  R: { t: 'The wedding invitation says "dress nicely"', lo: { lib: 1.5 }, hi: {}, lv: [['🩴', 'Sandals. My nice sandals'], ['🌺', 'A shirt with birds on it'], ['👕', 'A polo. Tucked in!'], ['👔', 'A tie. It is borrowed'], ['🕴️', 'Dark suit, white shirt'], ['🎩', 'Dark suit, and the good hat'], ['🖤', 'I always look like this']] },
+  Z: { t: 'A car drives by with an Israeli flag', lo: { antiz: 2 }, hi: { dl: 2, hesder: 1 }, lv: [['🙈', 'I look at the tree instead'], ['🤷', 'It is a car'], ['🙂', 'I smile at the driver'], ['👋', 'I wave'], ['📣', 'I yell "Am Yisrael chai!"'], ['🎺', 'I sing. The whole song'], ['🚗', 'That is my car']] },
+  C: { t: 'The science museum is free today', lo: { yid: 1 }, hi: { college: 2 }, lv: [['🤨', 'What is a museum?'], ['🚌', 'I wait on the bus'], ['🥪', 'I came for the sandwiches'], ['🦖', 'One dinosaur, then Mincha'], ['🎧', 'I got the audio guide'], ['🎟️', 'I have a membership'], ['🎓', 'I corrected the audio guide']] },
+  B: { t: 'Your friend says "it\'s complicated"', lo: { halacha: 2 }, hi: { lomdus: 2.5 }, lv: [['👍', '"So is that a yes?"'], ['🗒️', '"Give me the short version"'], ['🤔', '"Okay. Tell me both sides"'], ['🔍', '"Wait. Which part?"'], ['🧩', '"That is really two questions"'], ['📐', '"I made a diagram"'], ['🌀', '"Define \'it\'"']] },
+  X: { t: 'Someone says "as everyone knows…"', lo: { elite: 2, beginner: -2 }, hi: { beginner: 4, kiruv: 2 }, lv: [['📚', 'I wrote the footnote'], ['🤓', 'I know. I also know who argues'], ['👌', 'I know most of it'], ['😅', 'I nod, then I look it up'], ['🙋', 'I ask him after. Quietly'], ['✋', 'I ask right now. Out loud'], ['🤯', 'I did not know! Tell me everything!']] },
+};
+// Knobs for the scoring: slide = how loud a slider is next to a normal answer, far = distance on the scales, tag = tags
+const TUNE = { slide: 2.6, slideTag: .8, far: 7, tag: 1.7, base: 2.2, len: .35, clue: 3, heat: 1.6 }; // clue = what was and wasn't picked
+const LEFT = 4.5; // coed yeshivas are only for people who land left of this on R
+
 const FLOW = [
-{ id: 'who', q: 'Who is packing the suitcase?', hint: 'Three suitcases. One of them is yours.', o: [
-  o('🧳', 'A guy, with too many white shirts', {}, {}, 'White shirts. Good. We can work with this.'),
-  o('🎒', 'A woman, with an actual packing list', {}, {}, 'A packing list. You are already ahead of everyone.'),
-  o('🤝', 'Everybody! We are sharing one giant suitcase', { R: 1.5 }, {}, 'One suitcase for everyone! Who packed the babka?') ] },
+{ id: 'land', q: 'You are at the airport. Where to?', o: [
+  o('🕍', 'Israel! I clap when we land', {}, {}, 'You clapped before we landed. That is a safek bracha.'),
+  o('🗽', 'Nowhere. America is good', {}, {}, 'No jet lag. Smart.'),
+  o('🍲', 'Wherever the cholent is better. You decide', {}, {}, 'A man of principle. Sorry: a person of principle.') ] },
 
-{ id: 'land', q: 'Your boarding pass says…', o: [
-  o('🇮🇱', 'TLV. Clap when we land', {}, {}, 'You clapped before we landed. That is a safek bracha.'),
-  o('🗽', 'Staying in America', {}, {}, 'No jet lag. Smart.'),
-  o('🍲', 'Wherever the cholent is better', {}, {}, 'A man of principle. Sorry: a person of principle.') ] },
-
-{ id: 'stage', q: 'Passport control. Which stamp is yours?', o: [
-  o('🎓', 'My graduation photo is still warm', { X: 4 }, { gap: 4, post: -2 }, 'Mazal tov. You know everything now. Give it a week.', c => c.who !== 'c'),
-  o('📚', 'I still owe someone a shtickel Torah from 2022', { I: 9.3, X: 1 }, { post: 2, kiruv: -4, gap: -1, beginner: -2 }, 'He is still waiting. He made a folder for it.'),
-  o('🌱', 'I learned what "bli neder" means last year', { X: 9.6 }, { kiruv: 6, beginner: 5, gap: -2 }, 'Welcome! Secret rule: nobody knows what page we are on.'),
-  o('🔋', 'I know all the songs. I forgot why', { M: 7.5, X: 6 }, { warm: 3, chill: 3, gap: 1, sing: 1 }, 'Come sit. We will find the why. There is cake.'),
-  o('🎤', 'Strangers ask me questions at kiddush', { C: 7 }, { semicha: 5, post: 2, teach: 3, halacha: 1.5 }, 'And you answer them! With crumbs on your tie.'),
+{ id: 'stage', q: '"So," says the passport lady. "Tell me about yourself"', o: [
+  o('🎓', 'I just finished high school', { X: 4 }, { gap: 4, post: -2 }, 'Mazal tov. You know everything now. Give it a week.'),
+  o('📚', 'I have been learning for years', { I: 9.3, X: 1 }, { post: 2, kiruv: -4, gap: -1, beginner: -2 }, 'Years! And you still can\'t find your chavrusa\'s phone number.'),
+  o('🌱', 'I am new to all this. I love it', { X: 9.6 }, { kiruv: 6, beginner: 5, gap: -2 }, 'Welcome! Secret rule: nobody knows what page we are on.'),
+  o('🔋', 'I know all the songs. I forgot why we sing them', { M: 7.5, X: 6 }, { warm: 3, chill: 3, gap: 1, sing: 1 }, 'Come sit. We will find the why. There is cake.'),
+  o('🎤', 'I am the one people bring their questions to', { C: 7 }, { semicha: 5, post: 2, teach: 3, halacha: 1.5 }, 'And you answer them! With crumbs on your tie.'),
   o('👵', 'My mother sent me this link', { X: 5 }, { warm: 2, gap: 2 }, 'Tell your mother she did the right thing.') ] },
 
-{ id: 'head', q: 'What is on your head right now?', when: man, o: [
+{ id: 'head', q: 'What is on your head right now?', o: [
   o('🎩', 'Black hat, brim down', { R: 9.2, Z: 2.3, C: 2.8 }, { lit: 4, chas: -3 }, 'Brim down. I felt that from here.'),
   o('🤠', 'Black hat, but I bend it a little', { R: 8.3, Z: 4, C: 4.8 }, { lit: 3, warm: 1.5, gap: 1, chas: -2 }, 'A slight bend. We will discuss it privately.'),
   o('👑', 'A shtreimel, or it is in the box', { R: 9.8, Z: 1.2, C: .8, M: 8 }, { chas: 7, yid: 2 }, 'I hope the box has its own seat on the plane.'),
@@ -40,16 +49,8 @@ const FLOW = [
   o('🧢', 'A knitted kippah the size of a coaster', { R: 5.6, Z: 8.2, C: 7.8 }, { mo: 4, gap: 1, hesder: 1.5 }, 'A coaster. Two clips, I assume.'),
   o('🥣', 'A knitted kippah the size of a salad bowl', { R: 7, Z: 9.7, C: 4, M: 7.3 }, { dl: 4, hesder: 4, chasneo: 2 }, 'It has its own zip code. Beautiful.'),
   o('🧴', 'A hat, and excellent cologne', { R: 8.4, Z: 5, C: 3.5, M: 6.5 }, { seph: 9 }, 'I smelled the besamim before you came in. Ahlan.'),
-  o('🌈', 'A kippah with a strong opinion on it', { R: 3, Z: 7, C: 9 }, { lib: 5, egal: 2, mo: 1 }, 'I read your whole kippah. Great point.'),
+  o('🌈', 'A kippah with a strong opinion on it', { R: 2.4, Z: 7, C: 9 }, { lib: 5, egal: 3, mo: 1 }, 'I read your whole kippah. Great point.'),
   o('🧑‍🦲', 'Hair. Mostly hair', { R: 6.5, X: 8.7, C: 6.5 }, { kiruv: 4, beginner: 3 }, 'We have a box of kippahs by the door. They are all satin.') ] },
-
-{ id: 'tote', q: 'What is in your tote bag?', when: c => !man(c), hint: 'Pick up to 2', max: 2, o: [
-  o('📖', 'A Gemara with sticky notes on the sticky notes', { B: 7.5, I: 8 }, { lomdus: 3, halacha: 2 }, 'There is more sticky note than Gemara.'),
-  o('🗺️', 'A Tanach and a map of Shomron', { Z: 8.8 }, { tanach: 4, nature: 1 }, 'You are the reason tour guides get nervous.'),
-  o('🕯️', 'Seven skirts and a sefer on emunah', { R: 7.6, M: 6.5 }, { gap: 2, strict: 2, warm: 1 }, 'All seven skirts are black. Correct.'),
-  o('✊', 'A tallis, tefillin and a petition', { R: 1.2, C: 9 }, { egal: 5, lib: 4 }, 'I signed page two.'),
-  o('🥾', 'Army boots', { Z: 9.6 }, { army: 5, volunteer: 2 }, 'You will be early for everything. Forever.'),
-  o('❓', 'A list of questions I was told not to ask', { X: 8.8 }, { kiruv: 4, beginner: 4, thought: 2 }, 'Ask number three first. That one is good.') ] },
 
 { id: 'midnight', q: 'It is 1:47 a.m. Where are you?', o: [
   o('🕯️', 'One more line of Gemara. What time is it?', { I: 9.5, X: 1.5 }, { lomdus: 1.5, elite: 1 }, 'It is 1:47. Someone should tell you.', ),
@@ -59,7 +60,7 @@ const FLOW = [
   o('🧠', 'Arguing about free will', { C: 7.8, B: 7.5, M: 3.5 }, { thought: 4, rational: 2.5 }, 'You had to argue about it. Or did you?'),
   o('😴', 'Asleep. Vasikin is at 5:40', { S: 8.5, R: 9 }, { strict: 3, halacha: 1.5 }, 'Asleep! Finally, somebody I can trust.') ] },
 
-{ id: 'cholent', q: 'Build your cholent', hint: 'Drop in up to 3', max: 3, o: [
+{ id: 'cholent', deep: 1, q: 'Build your cholent', hint: 'Drop in up to 3', max: 3, o: [
   o('🥔', 'Potatoes, beans, barley. The end', { R: 8.8 }, { lit: 2.5 }, 'Beans, barley, dignity.'),
   o('🌭', 'Kishke. More kishke', { R: 9.3, C: 2.5 }, { heimish: 3, yid: 2, chas: 1.5 }, 'There is a small amount of cholent in your kishke.'),
   o('🥚', 'Rice, chickpeas and a brown egg', { M: 6.2 }, { seph: 5 }, 'That is dafina, and it is better. I said it.'),
@@ -69,20 +70,20 @@ const FLOW = [
   o('🥫', 'Army tuna. It is all we have', { Z: 9.6 }, { army: 3, hesder: 2 }, 'The can says 2009. It will outlive us.', il),
   o('🌡️', 'A thermometer and a chart', { B: 8.5, C: 8 }, { rational: 3.5, engineering: 1.5, college: 1 }, 'You measured the cholent. It felt judged.') ] },
 
-{ id: 'red', q: 'A man at the bus stop offers you a red string for good luck', when: c => c.u.C === undefined || c.u.C > 4 || some(c, 'rational', 'kabbalah'), o: [
+{ id: 'red', deep: 1, q: 'A man at the bus stop offers you a red string for good luck', when: c => c.u.C === undefined || c.u.C > 4 || some(c, 'rational', 'kabbalah'), o: [
   o('🧵', 'I take two. Can\'t hurt', { M: 8.8, B: 3.5 }, { kabbalah: 3, breslov: 2, chasneo: 2, rational: -5 }, 'Now you have twice the string.'),
   o('🧐', 'I ask him how, exactly, the string works', { B: 9.3, M: 1.2, C: 7.8 }, { rational: 7, rambam: 3 }, 'He missed his bus. You both did.'),
   o('🙂', 'I give him ten shekel and say "tizku l\'mitzvos"', { M: 5.8 }, { warm: 2, lit: 1 }, 'You are a good egg.'),
   o('📜', 'I look up whether it is darchei Emori', { B: 4.5, I: 8 }, { halacha: 4, rational: 1 }, 'You looked it up. On a bus bench. I am moved.'),
   o('🎨', 'I ask if it comes in blue', { M: 6, S: 2 }, { chill: 3, arts: 2 }, 'It does now.') ] },
 
-{ id: 'rambam', q: 'The Rambam seems to contradict himself. What do you do?', when: c => (c.u.X ?? 0) < 8.6, o: [
-  o('✌️', 'He doesn\'t. There are two dinim', { B: 10, I: 9.3, M: 2 }, { brisk: 5, lomdus: 3 }, 'Two dinim. There are ALWAYS two dinim.'),
-  o('🔬', 'Define the concept until it stops contradicting', { B: 9, C: 7 }, { rational: 5, rambam: 4, thought: 2 }, 'First we ask: what IS a contradiction?'),
-  o('📜', 'Check the manuscripts', { C: 9, B: 6.5, R: 3.5 }, { academic: 5, lib: 2, rambam: 1 }, 'It was a smudge. It is always a smudge.', c => (c.u.R ?? 5) < 8.5),
-  o('🍽️', 'Great question, but what do I DO?', { B: 2.5 }, { halacha: 5 }, 'Practical. Ask your rav. He will ask his rav.'),
+{ id: 'rambam', q: 'The Rambam says one thing here and the opposite there. Why?', when: c => (c.u.X ?? 0) < 8.6, o: [
+  o('✌️', 'It isn\'t the opposite. There are two different dinim', { B: 10, I: 9.3, M: 2 }, { brisk: 5, lomdus: 3 }, 'Two dinim. There are ALWAYS two dinim.'),
+  o('🔬', 'We didn\'t define the idea well enough. Start over', { B: 9, C: 7 }, { rational: 5, rambam: 4, thought: 2 }, 'First we ask: what IS a contradiction?'),
+  o('📜', 'Somebody copied it wrong. Check the old manuscripts', { C: 9, B: 6.5, R: 3.5 }, { academic: 5, lib: 2, rambam: 1 }, 'It was a smudge. It is always a smudge.', c => (c.u.R ?? 5) < 8.5),
+  o('🍽️', 'Fine, but which one do I actually do?', { B: 2.5 }, { halacha: 5 }, 'Practical. Ask your rav. He will ask his rav.'),
   o('🔥', 'On a deeper level, they are the same', { M: 9.3, B: 3.5 }, { chas: 2, chabad: 2, chasneo: 3, breslov: 2, thought: 1 }, 'Everything is the same on a deeper level. Even lunch.'),
-  o('🪞', 'The question is: am I contradicting MYself?', { M: 5, S: 6 }, { mussar: 7 }, 'I need to sit down.') ] },
+  o('🪞', 'The better question: do I ever contradict myself?', { M: 5, S: 6 }, { mussar: 7 }, 'I need to sit down.') ] },
 
 { id: 'aleph', q: 'You open a Gemara for the first time. First thought?', when: c => (c.u.X ?? 0) >= 8.6, o: [
   o('🤯', 'Why is the page number a letter?', { X: 9.8 }, { beginner: 2, warm: 2 }, 'And why does it start on page two? We don\'t discuss it.'),
@@ -90,37 +91,113 @@ const FLOW = [
   o('🎶', 'I want to know the tune', { M: 9.3 }, { chabad: 4, sing: 3, chasneo: 3, breslov: 1 }, 'There is a thumb motion too. We will get there.'),
   o('🏛️', 'I would like proof this is all true', { C: 7.5, B: 6.5 }, { leadership: 3, thought: 3, kotel: 1 }, 'Pull up a chair. Pull up nine chairs.'),
   o('🕍', 'My great-grandfather could read this', { M: 6.5, R: 7.8 }, { warm: 2, lit: 1, seph: 1, russian: 3 }, 'So can you. Page two. Let\'s go.'),
-  o('🇮🇱', 'I came for Israel. This is a bonus', { Z: 9.5 }, { dl: 6, nature: 1 }, 'Every great story here starts like that.', il) ] },
+  o('🇮🇱', 'Nice! Can we learn it on a hike?', { Z: 9.5 }, { dl: 6, nature: 1 }, 'Yes. You carry the Gemara. I carry the water.', il) ] },
 
-{ id: 'yom', q: c => c.land === 'us' ? 'It is Yom Ha\'atzmaut. What is on your radio in America?' : 'It is Yom Ha\'atzmaut. What is on your radio?', o: [
-  o('🎺', 'Hallel with a bracha, a band and a flag cape', { Z: 9.8 }, { dl: 2, hesder: 1.5, mo: 1 }, 'You washed the cape? Good.', c => (c.u.Z ?? 9) > 3),
-  o('🍖', 'Someone\'s barbecue. I\'m a supporter of the grill', { Z: 7 }, { chill: 1, mo: .5, gap: 1 }, 'The grill thanks you for your service.'),
-  o('📖', 'Nothing. I don\'t own a radio. I\'m learning', { Z: 2.3, R: 9, I: 9 }, { lit: 2 }, 'You are holding a radio. But I see your point.'),
-  o('🤐', 'We say Tachanun. Loudly', { Z: .4, R: 9.8 }, { antiz: 4, brisk: 2 }, 'I heard you from the next building.', c => (c.u.R ?? 8) > 7.5),
-  o('🙏', 'Thankful for the land, still thinking about the rest', { Z: 5.3 }, { thought: 1.5 }, 'Honest. Rare. Write that down.'),
-  o('🕊️', 'Celebrating, and also at a panel discussion', { Z: 6.8, R: 2.2, C: 9 }, { lib: 3, egal: 1 }, 'The panel had questions that were more of a comment.', c => (c.u.R ?? 3) < 7) ] },
+{ id: 'yom', q: c => c.land === 'us' ? 'It is Yom Ha\'atzmaut in America. What do you put on the radio?' : 'It is Yom Ha\'atzmaut. What do you put on the radio?', o: [
+  o('🎺', 'Hallel, live, with a full band', { Z: 9.8 }, { dl: 2, hesder: 1.5, mo: 1 }, 'You own a flag cape. Don\'t tell me you don\'t.', c => (c.u.Z ?? 9) > 3),
+  o('🍖', 'Israeli pop songs. I am at the barbecue', { Z: 7 }, { chill: 1, mo: .5, gap: 1 }, 'Turn it up. And turn the chicken over.'),
+  o('📖', 'Nothing. It is a regular day, and I am learning', { Z: 2.3, R: 9, I: 9 }, { lit: 2 }, 'Then why are you holding a radio?'),
+  o('🤐', 'A tape of Tachanun. Loud', { Z: .4, R: 9.8 }, { antiz: 4, brisk: 2 }, 'I heard you from the next building.', c => (c.u.R ?? 8) > 7.5),
+  o('🙏', 'One quiet song to say thank You', { Z: 5.3 }, { thought: 1.5 }, 'Short and honest. I liked that.'),
+  o('🕊️', 'A talk show: "Israel, it\'s complicated"', { Z: 6.8, R: 2.2, C: 9 }, { lib: 3, egal: 1 }, 'The next caller has a question that is more of a comment.', c => (c.u.R ?? 3) < 7) ] },
 
-{ id: 'aunt', q: 'Aunt Faigy found your number', when: c => (c.u.C ?? 5) > 2 && c.who !== 'c', o: [
-  o('🏃', 'I pretend the herring needs me', { C: 2, R: 9.2 }, { post: 1 }, 'The herring did need you.'),
-  o('🌙', 'At night, after learning. It\'s handled', { C: 5.5, R: 8 }, { college: 3, lit: 2 }, 'Two hours of sleep. It is "handled".'),
-  o('🏫', 'Obviously! I already bought the mattress topper', { C: 9.4, R: 5.6 }, { torahumadda: 3, mo: 3, college: 2 }, 'The mattress topper is the real acceptance letter.'),
+{ id: 'aunt', q: 'Aunt Faigy wants to know: what about college?', when: c => (c.u.C ?? 5) > 2, o: [
+  o('🏃', 'Wow, Auntie, who made this herring?', { C: 2, R: 9.2 }, { post: 1 }, 'Smooth. She did not notice. She noticed.'),
+  o('🌙', 'Yes, at night. In the day I learn', { C: 5.5, R: 8 }, { college: 3, lit: 2 }, 'Two hours of sleep. It is "handled".'),
+  o('🏫', 'Of course! I already bought the hoodie', { C: 9.4, R: 5.6 }, { torahumadda: 3, mo: 3, college: 2 }, 'The hoodie is the real acceptance letter.'),
   o('⚙️', 'Engineering. In Israel', { C: 9, Z: 8.5 }, { engineering: 6, college: 3, he: 1 }, 'Your aunt just told six people.', il),
   o('🪖', 'Army first, Auntie', { Z: 9.6, C: 5.5 }, { army: 4, hesder: 3 }, 'She is crying. She is proud. She is making you a plate.', il),
-  o('✅', 'Done. I have the degree and the emptiness', { C: 8, X: 8.5 }, { kiruv: 2.5, college: 2, thought: 1.5 }, 'The degree is on the wall. The emptiness we can fix.') ] },
+  o('✅', 'Already finished! Now I want to learn Torah', { C: 8, X: 8.5 }, { kiruv: 2.5, college: 2, thought: 1.5 }, 'The degree is on the wall. The wall is proud.') ] },
 
-{ id: 'sliders', kind: 'sliders', q: 'Be honest. The Mashgiach can tell', o: [
-  { ax: 'I', t: 'Your flight is six hours late' },
-  { ax: 'S', t: 'The sign says "No food in the library"' },
-  { ax: 'M', t: 'The chazzan starts a very slow tune' } ] },
+{ id: 'sliders', kind: 'sliders', q: 'What would you do? Be honest', hint: 'Slide all three', axes: () => ['I', 'S', 'M'] },
+
+// ——— The deep ones. The quiz asks only a few of these: each time, the one that splits your front-runners best (see deepest) ———
+{ id: 'POOL' },
+
+{ id: 'leaf', deep: 1, q: 'You are eating outside. A leaf falls on your pizza. Why?', o: [
+  o('🍃', 'Wind. Not everything is a message', { M: 1.8, B: 8.3, C: 7.5 }, { rational: 6, rambam: 4, academic: 1 }, 'The Rambam agrees. The leaf has no comment.'),
+  o('✨', 'Hashem sent this leaf to this slice, for me', { M: 9, B: 3.8 }, { chas: 3, chabad: 3, chasneo: 3, breslov: 2, rational: -5 }, 'The Baal Shem Tov says yes. Even which side landed up.'),
+  o('🛑', 'It was my third slice. I got the hint', { S: 7, M: 5 }, { mussar: 6, novardok: 2, kelm: 2 }, 'A leaf with good middos.'),
+  o('🔎', 'First I check it for bugs', { B: 3.5, S: 7 }, { halacha: 6, strict: 1 }, 'Eleven minutes. The pizza is cold. The pizza is kosher.'),
+  o('⚖️', 'Did the leaf land on the pizza, or did the pizza catch it?', { B: 9.8, I: 9 }, { lomdus: 4, brisk: 1.5, telz: 1.5 }, 'Nafka minah: who has to say sorry.', c => (c.u.X ?? 0) < 8.6),
+  o('🌳', 'A leaf from Eretz Yisrael! I kiss it', { Z: 9.8, M: 7 }, { dl: 4, nature: 3 }, 'There is sauce on your nose now. Holy sauce.', il) ] },
+
+{ id: 'couch', deep: 1, q: 'You want to buy a blue couch. Who decides?', o: [
+  o('🧓', 'I ask a gadol. He sees what I can\'t', { R: 9.4, C: 2.3 }, { lit: 3, strict: 1, chas: -2 }, 'He said: what is wrong with the old couch?'),
+  o('👑', 'I ask my Rebbe for a bracha on it', { R: 9.3, M: 8.6, C: 1.8 }, { chas: 5, chabad: 3 }, 'You left with a bracha, an apple and no couch.'),
+  o('📗', 'I ask a rav if it has shatnez. The color is my problem', { R: 6, C: 7.3, B: 5 }, { mo: 4, halacha: 2, gap: 1 }, 'The lab said it is fine. The lab did not love the color.'),
+  o('🧠', 'Me. Hashem gave me a brain. It works on couches', { B: 8.4, C: 8, M: 2.5 }, { rational: 6, rambam: 2, college: 1 }, 'A chart of nine couches. I respect the chart.'),
+  o('🗳️', 'Everybody who sits on it gets a vote', { R: 2, C: 9 }, { lib: 4, egal: 3, egalish: 2, secular: 1 }, 'It is now a green couch. That is democracy.'),
+  o('🪑', 'I work on not needing a couch', { S: 8, R: 9 }, { mussar: 5, novardok: 5, kelm: 2, small: 1 }, 'You are sitting on a milk crate. You are very free.') ] },
+
+{ id: 'goat', deep: 1, q: 'The neighbor\'s goat ate your whole cholent. First thought?', when: c => (c.u.X ?? 0) < 8.6, o: [
+  o('🧩', 'Does he pay because he was careless, or because it is HIS goat?', { B: 10, I: 9.2 }, { lomdus: 4, brisk: 2, telz: 1.5 }, 'You are hungry, and you have never been happier.'),
+  o('📏', 'What are the Rambam\'s exact words about goats?', { B: 8.8, C: 6.5 }, { rambam: 5, rational: 4, brisk: 1 }, 'Every word counts. The goat ate every word.'),
+  o('🧮', 'Fine. How much is a bowl of cholent worth?', { B: 3 }, { halacha: 5 }, 'Four dollars. Six with kishke.'),
+  o('🪞', 'Why am I so angry about beans?', { M: 5.5, S: 6.5 }, { mussar: 6, slabodka: 1 }, 'The goat did you a favor. Hug the goat.'),
+  o('🕯️', 'That goat had a holy spark to fix', { M: 9.4, R: 8 }, { chas: 3, kabbalah: 4, chabad: 1, breslov: 1, rational: -4 }, 'He looked very elevated. He also burped.'),
+  o('📜', 'Rashi explains this in four words. I love Rashi', { B: 5.5, X: 4 }, { warm: 3, tanach: 2, gap: 1, lit: 1 }, 'Four words! And three of them are "goat".') ] },
+
+{ id: 'dino', deep: 1, q: 'You see a dinosaur bone. How old is it?', o: [
+  o('🔬', 'Millions of years. "Six days" is deeper than a calendar', { C: 9, R: 4.6, B: 7.5 }, { rational: 4, mo: 3, torahumadda: 3, academic: 2, lib: 1 }, 'You read the sign AND the Ramban.'),
+  o('📅', 'Not more than 5,787 years', { R: 9.5, C: 1.3 }, { chas: 1.5, lit: 1.5, antiz: 1, strict: 1 }, 'You did the math faster than the museum.'),
+  o('🎨', 'Hashem made the world already old', { R: 7.6, C: 4.5 }, { thought: 2, kiruv: 2, chabad: 2, gap: 1 }, 'Adam was one day old and he had a beard.'),
+  o('🌀', 'It is from one of the worlds before ours', { M: 9.2, B: 4 }, { kabbalah: 5, chas: 2, chasneo: 2, thought: 1 }, 'You said it so quietly. The guard got chills.'),
+  o('🍖', 'Did it chew its cud?', { B: 4.5 }, { halacha: 3, warm: 2, sports: 1, chill: 1 }, 'No split hooves either. We are safe.'),
+  o('🙋', 'I don\'t know! Who can I ask?', { X: 8.5 }, { beginner: 4, kiruv: 3 }, 'Best answer in the room. Come, I know a guy.') ] },
+
+{ id: 'rent', deep: 1, q: 'Rent is due. Your wallet has a button in it. What now?', o: [
+  o('💼', 'I get a job. That is how Hashem runs the world', { C: 8, R: 6 }, { college: 4, rational: 2, mo: 2, torahumadda: 1 }, 'Rabbi Yishmael is proud of you.'),
+  o('✉️', 'I send one email. That is my part. The rest is up to Hashem', { R: 8.8, C: 4.5 }, { lit: 4, warm: 1 }, 'One email. No subject line. Full bitachon.'),
+  o('📖', 'I learn more. It will work out', { I: 9.8, R: 9.5, C: .8 }, { elite: 3, post: 2, novardok: 3 }, 'It will. The landlord also needs bitachon.'),
+  o('🌲', 'I go to a field and tell Hashem everything', { M: 9.6 }, { breslov: 7, chasneo: 2, nature: 1 }, 'You told Him about the button too. Good.'),
+  o('🍞', 'I say Parshas HaMann and light a candle for a tzaddik', { R: 9.4, M: 8, C: 1.5 }, { heimish: 3, chas: 3, yid: 1, seph: 2, rational: -4 }, 'And you put it on your fridge. Next to the bill.'),
+  o('🫂', 'My friends pass a hat around', { M: 6.5 }, { warm: 4, small: 2, sing: 1, volunteer: 1 }, 'You got the rent, and eleven invitations for Shabbos.') ] },
+
+{ id: 'moshiach', deep: 1, q: 'Moshiach comes on Tuesday. What do you do on Monday?', o: [
+  o('📖', 'The same thing I did on Sunday. One more blatt', { I: 9.7, R: 9.2 }, { lit: 3, elite: 2, lomdus: 1 }, 'He will find you in the same seat.'),
+  o('💃', 'Finally! I already have the banner', { M: 9.4, R: 8.6 }, { chabad: 8 }, 'You have had it in the trunk for years.'),
+  o('🏗️', 'Keep building. We started this part already', { Z: 9.9, R: 7 }, { dl: 6, hesder: 3, army: 1 }, 'You brought your own hammer. Rav Kook is smiling.'),
+  o('📘', 'Check the Rambam. He says it is a normal Tuesday', { B: 8.6, M: 2 }, { rational: 6, rambam: 5 }, 'No flying. Just no more emails from Bavel.'),
+  o('😰', 'Teshuvah. Fast. Very fast', { S: 8, M: 6 }, { mussar: 5, strict: 1 }, 'You called everyone. Even the guy from camp.'),
+  o('🎶', 'We stay up all night and sing', { M: 9.5 }, { sing: 4, chas: 2, breslov: 3, chasneo: 2 }, 'You will be asleep when he comes. But smiling.'),
+  o('💌', 'Make sure everybody is invited. EVERYBODY', { R: 3, C: 8.5 }, { lib: 4, egal: 3, warm: 1, pastoral: 2 }, 'You made a sign-up sheet for the kugels.') ] },
+
+{ id: 'sefer', deep: 1, q: 'Rainy Shabbos afternoon. Which book do you grab?', hint: 'Pick up to 2', max: 2, o: [
+  o('📕', 'Ketzos HaChoshen', { B: 9.7, I: 9.4 }, { lomdus: 5, telz: 1, elite: 1 }, 'For a nap? No. For a fight.', c => (c.u.X ?? 0) < 8.6),
+  o('📘', 'Moreh Nevuchim', { B: 8.5, C: 7.8, M: 2 }, { rational: 6, rambam: 4, thought: 2 }, 'You are perplexed. He wrote it for you.'),
+  o('📗', 'Mesillas Yesharim', { S: 6.8 }, { mussar: 6, slabodka: 1, kelm: 1 }, 'Chapter one, again. It is a very good chapter.'),
+  o('📙', 'Tanya', { M: 8.8 }, { chabad: 7, chasneo: 1 }, 'You are a beinoni. That is a compliment. Look it up.'),
+  o('📓', 'Likutei Moharan', { M: 9.7 }, { breslov: 7, chasneo: 3 }, 'You opened to a random page. It was about you.'),
+  o('📔', 'Rav Kook\'s Orot', { Z: 9.8, M: 7.5 }, { dl: 6, hesder: 2, chasneo: 1 }, 'You read one line and looked out the window for an hour.'),
+  o('📒', 'Rav Soloveitchik\'s Halakhic Man', { C: 9, B: 8.5, R: 5 }, { torahumadda: 5, mo: 4, thought: 1 }, 'You have it in Hebrew too. And you compared.'),
+  o('📚', 'Mishnah Berurah', { B: 3.5, S: 7, R: 8.5 }, { halacha: 5, lit: 1, strict: 1 }, 'You just learned six things you did wrong today.'),
+  o('🕯️', 'Ben Ish Chai', { R: 8.4, M: 6.8 }, { seph: 7, kabbalah: 2, halacha: 1 }, 'Halacha, then a story, then a secret. Perfect book.'),
+  o('🖼️', 'Whichever one has English', { X: 8.5 }, { beginner: 4, kiruv: 3, gap: 1 }, 'The side in English is also Torah. Sit, sit.') ] },
+
+{ id: 'scooped', deep: 1, q: 'You had a brilliant idea. Then you see Tosafos said it 800 years ago', when: c => (c.u.X ?? 0) < 8 && some(c, 'lomdus'), o: [
+  o('🕺', 'Best day of my life', { M: 6.3 }, { warm: 3, lomdus: 1, small: 1 }, 'You called your mother. She said "who is Tosafos?"'),
+  o('🗡️', 'Good. Now I have a question on Tosafos', { B: 9.7, I: 9.7 }, { elite: 5, lomdus: 3, strict: .5 }, 'He has been waiting for you since 1200.'),
+  o('🔀', 'We said the same words. We didn\'t mean the same thing', { B: 9.9 }, { brisk: 4, telz: 3, lomdus: 2 }, 'Two dinim in one brilliant idea.'),
+  o('🔬', 'Is that really what Tosafos wrote? Let me see the old print', { C: 9, B: 7 }, { academic: 6, mo: 2, lib: 1, torahumadda: 1 }, 'The library opens at nine. You were there at eight.'),
+  o('🪞', 'Why did I want it to be mine?', { M: 5, S: 7 }, { mussar: 6, kelm: 2, novardok: 1 }, 'Ouch. I also need to go think now.'),
+  o('🏀', 'So Tosafos and I agree. Who wants to play ball?', { S: 3, I: 7 }, { sports: 5, chill: 2, gap: 1 }, 'He would have been a good point guard. Very short comments.') ] },
+
+{ id: 'praise', deep: 1, q: 'Someone says you are an amazing person. What do you do?', when: c => some(c, 'mussar') && (c.u.R ?? 8) > 6.5, o: [
+  o('🤴', 'Stand up straight. A person really is a prince', { M: 5 }, { slabodka: 7, mussar: 1.5 }, 'The Alter of Slabodka just fixed your collar.'),
+  o('🔨', 'Quick, I go ask for milk in a hardware store', { S: 7.5, R: 9 }, { novardok: 10, mussar: 2 }, 'They laughed at you. Novardok is so proud.'),
+  o('🤐', 'Say nothing. Fix my hat. Close the door quietly', { S: 8.4 }, { kelm: 8, mussar: 1.5, strict: 1, quiet: 1 }, 'I didn\'t hear you leave. That is Kelm.'),
+  o('🧐', 'What exactly do you mean by "person"?', { B: 9.6 }, { brisk: 4, telz: 4, lomdus: 2 }, 'They only wanted to be nice.'),
+  o('😊', 'Say thank you, and say something nice back', { M: 6.5 }, { warm: 5, small: 1 }, 'So healthy. Who raised you?') ] },
 
 // ——— these depend on who is in front right now ———
-{ id: 'tish', q: 'The Rebbe walks in. Which tape is playing?', when: c => lead(c, 'chas'), o: [
-  o('🎼', 'Music! Forty nigunim before the soup', { M: 9.2 }, { sing: 4 }, 'The soup is cold. Nobody minds.'),
-  o('⏱️', 'Exact. The Rebbe starts at 9:00:00', { S: 9.3, B: 6.5 }, { lomdus: 3, strict: 2, sing: -2 }, 'You were there at 8:59:30. Late.'),
+{ id: 'tish', q: 'What does a perfect tish sound like?', when: c => lead(c, 'chas'), o: [
+  o('🎼', 'Singing! Forty nigunim before the soup', { M: 9.2 }, { sing: 4 }, 'The soup is cold. Nobody minds.'),
+  o('⏱️', 'A clock. The Rebbe starts at exactly 9:00:00', { S: 9.3, B: 6.5 }, { lomdus: 3, strict: 2, sing: -2 }, 'You were there at 8:59:30. Late.'),
   o('📢', 'LOUD', { M: 9.2 }, { loud: 8 }, 'WHAT?'),
   o('🤫', 'Quiet and deep', { M: 8, B: 5.6 }, { quiet: 7, thought: 2 }, 'You nodded. I understood everything.'),
-  o('🛡️', 'Not one thing has changed since 1840', { R: 10, Z: 0, C: .3, S: 9 }, { antiz: 5, strict: 2 }, 'The light bulb was a hard year.'),
-  o('🧥', 'Small. I want the Rebbe to know my name', { M: 8 }, { small: 6, big: -4 }, 'He does. He asked why you were late.') ] },
+  o('🛡️', 'Just like it did in 1840', { R: 10, Z: 0, C: .3, S: 9 }, { antiz: 5, strict: 2 }, 'The light bulb was a hard year.'),
+  o('🧥', 'Small. The Rebbe says hello to me by name', { M: 8 }, { small: 6, big: -4 }, 'He does. He asked why you were late.') ] },
 
 { id: 'yiddish', q: 'Quick: how is your Yiddish?', when: c => some(c, 'yid') && lead(c, 'chas', 'breslov'), o: [
   o('👶', 'I dream in it', { Z: 1 }, { yid: 4 }, 'Nu, zeier gut.'),
@@ -133,7 +210,7 @@ const FLOW = [
   o('🍊', 'An orange grove with four hundred cousins', { Z: 5.5 }, { big: 3, nature: 3 }, 'Pack light. Bring a fork.', il),
   o('🌫️', 'A misty mountain full of artists', { M: 9.7 }, { kabbalah: 4, nature: 2, chasneo: 2 }, 'Half of them will offer you clay.', il),
   o('🏛️', 'Old Jerusalem, small and serious', { S: 6.5, B: 5.5 }, { small: 5, big: -3 }, 'A Chabadnik with a quiet voice. A collector\'s item.', il),
-  o('🎒', 'Send me beginners', { X: 9.3, C: 6 }, { beginner: 5, kiruv: 4, warm: 2 }, 'They have so many questions. So did you.'),
+  o('🎒', 'Wherever people have a lot of questions', { X: 9.3, C: 6 }, { beginner: 5, kiruv: 4, warm: 2 }, 'They have so many questions. So did you.'),
   o('📏', 'Wherever things start on time', { S: 7 }, { strict: 5 }, 'In Chabad? I will make some calls.') ] },
 
 { id: 'shiur', q: 'You lost your keys! How do you find them?', when: c => lead(c, 'lit') && !lead(c, 'beginner'), o: [
@@ -141,7 +218,7 @@ const FLOW = [
   o('💔', 'The real question is why I am a person who loses keys', { M: 5.2, S: 7 }, { mussar: 6 }, 'You are a wonderful person who loses keys. Hug?'),
   o('⚖️', 'If I find them, must I give myself a siman?', { B: 4.5 }, { halacha: 6 }, 'Two simanim and a witness. Then you may drive.'),
   o('🌌', 'Maybe a key is only a mashal', { M: 6, C: 5 }, { thought: 6 }, 'A beautiful mashal. You are still locked out.'),
-  o('🫂', 'I call a friend. We look together. We get pizza', { M: 6, S: 4, X: 4.5 }, { warm: 5, small: 3 }, 'The keys were in the pizza box. Worth it.'),
+  o('🫂', 'I call a friend. We look together, and then get pizza', { M: 6, S: 4, X: 4.5 }, { warm: 5, small: 3 }, 'The keys were in the pizza box. Worth it.'),
   o('🏟️', 'Klap on the bimah. Tell all three hundred people', { S: 3.5 }, { big: 6, small: -4 }, 'Eleven people found keys. None are yours.') ] },
 
 { id: 'getin', q: 'The best steakhouse in town is full. How do you get in?', when: c => lead(c, 'lit') && (c.u.I ?? 0) > 7.4 && !lead(c, 'beginner'), o: [
@@ -151,11 +228,11 @@ const FLOW = [
   o('📝', 'I book online, like a normal person', { C: 5.5 }, { gap: 2, college: 2, elite: -3 }, 'There is a website? Nobody told me there is a website.'),
   o('🤷', 'If it\'s full, it wasn\'t bashert. Falafel?', { M: 5.8 }, { warm: 3, small: 1.5, elite: -4 }, 'That was so healthy I got nervous.') ] },
 
-{ id: 'army', q: 'Which patch goes on your bag?', when: c => c.land !== 'us' && lead(c, 'hesder', 'dl', 'army') && (c.u.Z ?? 0) > 6.5, o: [
-  o('🪖', 'Both. That is the whole point', { Z: 9.7 }, { hesder: 4, army: 4, gap: -1 }, 'Your Gemara has a camo cover. Of course it does.'),
-  o('💪', 'Leadership! I already picked a unit', { Z: 9.9, S: 6 }, { army: 3, leadership: 5, strict: 3, big: 1 }, 'You are doing push-ups right now, aren\'t you.'),
-  o('📚', 'Years of learning first. The state needs that too', { I: 9, Z: 9.6, R: 8 }, { dl: 4, post: 4, army: -2 }, 'Rav Kook just smiled somewhere.'),
-  o('✈️', 'I fly home in June, but I will cry at the siren', { Z: 8, C: 7 }, { gap: 5, army: -4, he: -4 }, 'You will also bring back eleven bags of Bamba.') ] },
+{ id: 'army', q: 'Your Israeli cousin asks: "So, what about the army?"', when: c => c.land !== 'us' && lead(c, 'hesder', 'dl', 'army') && (c.u.Z ?? 0) > 6.5, o: [
+  o('🪖', 'Army AND learning. That is the whole point', { Z: 9.7 }, { hesder: 4, army: 4, gap: -1 }, 'Your Gemara has a camo cover. Of course it does.'),
+  o('💪', 'Yes! And I want to lead', { Z: 9.9, S: 6 }, { army: 3, leadership: 5, strict: 3, big: 1 }, 'You are doing push-ups right now, aren\'t you.'),
+  o('📚', 'Years of learning first. The country needs that too', { I: 9, Z: 9.6, R: 8 }, { dl: 4, post: 4, army: -2 }, 'Rav Kook just smiled somewhere.'),
+  o('✈️', 'I am only here for the year. I bring the soldiers pizza', { Z: 8, C: 7 }, { gap: 5, army: -4, he: -4 }, 'You will also bring back eleven bags of Bamba.') ] },
 
 { id: 'terrain', q: 'You open the curtains. What do you hope to see?', when: c => c.land !== 'us' && some(c, 'hesder', 'dl', 'chasneo') && (c.u.Z ?? 0) > 6, o: [
   o('🏜️', 'Desert, forever', {}, { 'r:south': 5, nature: 1 }, 'That is not a mirage. That is the bus. It left.'),
@@ -165,10 +242,10 @@ const FLOW = [
   o('🏙️', 'City lights and a shawarma place', { C: 6.5 }, { 'r:center': 4, 'r:jlm': 2, college: 1 }, 'The shawarma guy will learn your name first.'),
   o('🕍', 'The Kotel, obviously', {}, { kotel: 6, 'r:jlm': 2 }, 'Everyone will want to be your friend on Shavuos.') ] },
 
-{ id: 'soul', q: 'Your soul is hungry. Press a button', when: c => some(c, 'chasneo', 'arts', 'breslov', 'kabbalah') && (c.u.M ?? 0) > 6.6, o: [
-  o('🌲', 'To scream in a forest, respectfully', { M: 9.8 }, { breslov: 5, nature: 2, chasneo: 1 }, 'The forest says "same".'),
+{ id: 'soul', q: 'Your soul is hungry. What do you feed it?', when: c => some(c, 'chasneo', 'arts', 'breslov', 'kabbalah') && (c.u.M ?? 0) > 6.6, o: [
+  o('🌲', 'A walk in the forest, talking to Hashem out loud', { M: 9.8 }, { breslov: 5, nature: 2, chasneo: 1 }, 'The forest says "same".'),
   o('📓', 'Chassidus and a philosophy book, side by side', { C: 6.5, M: 8.2 }, { chasneo: 3, thought: 4 }, 'You underlined both. In the same pen.'),
-  o('🪕', 'Music, clay and a dog that lives nearby', { M: 8.6, S: 1.5 }, { arts: 5, chill: 3, sing: 1 }, 'The dog is named Shabbos.'),
+  o('🪕', 'Music, art and a friendly dog', { M: 8.6, S: 1.5 }, { arts: 5, chill: 3, sing: 1 }, 'The dog is named Shabbos.'),
   o('🔯', 'Secrets of the universe', { M: 9.7, B: 2.5 }, { kabbalah: 6 }, 'I would tell you, but you are under forty.'),
   o('☕', 'Honestly? A nap and a good friend', { M: 6.5 }, { warm: 4, chill: 2 }, 'In that order.') ] },
 
@@ -176,38 +253,43 @@ const FLOW = [
   o('📈', 'A chart I made. It is about one Tosafos', { I: 8.6, B: 7.8, X: 2.5 }, { lomdus: 4 }, 'The chart has a legend. The legend has a source.'),
   o('⛰️', 'Me and forty friends with one sunburn', { S: 3 }, { nature: 3, sports: 3, warm: 1 }, 'It was one sunburn, but it was ALL of you.'),
   o('🎶', 'Me crying at a kumzitz. Happy crying', { M: 8 }, { sing: 5, warm: 2 }, 'It was the same song all three times.'),
-  o('💭', 'A wall I stared at for two hours. I left a new man', { C: 7.8, B: 7 }, { thought: 5, small: 1.5, rational: 1 }, 'What did the wall say?'),
+  o('💭', 'A wall. I stared at it for two hours and had a big idea', { C: 7.8, B: 7 }, { thought: 5, small: 1.5, rational: 1 }, 'And? What was the idea? You can\'t stop there!'),
   o('🚑', 'Me in a volunteer vest', { X: 6 }, { volunteer: 6 }, 'You kept the vest. You wear the vest.'),
   o('📕', 'Me standing where David stood, holding a map', { Z: 8.5 }, { tanach: 6 }, 'David stood HERE. Move over.') ] },
 
-{ id: 'yutrack', q: 'The smoothie bar is open. Pick your blend', when: c => us(c) && c.land === 'us' && some(c, 'college', 'mo') && (c.u.C ?? 0) > 5, o: [
-  o('🧪', 'Rav Soloveitchik and Kant, blended until smooth', { C: 9.4, R: 5.5 }, { torahumadda: 5, mo: 2 }, 'Kant brought nothing. Rude.'),
-  o('💼', 'Gemara first, spreadsheet on top', { C: 8, R: 7.4 }, { college: 4, lit: 2 }, 'I just heard a shadchan drop a phone.'),
-  o('🧠', 'The Rambam: all reason, no added magic', { B: 9, C: 7.5, M: 1.5 }, { rational: 6, rambam: 3 }, 'He was also a doctor. Overachiever.'),
-  o('🎙️', 'The Good Listener. For people who end up running the meeting', { R: 4 }, { semicha: 4, pastoral: 5, teach: 3, lib: 1 }, 'Then I hope you like meetings about the roof.'),
-  o('🌆', 'The Slow One. Served far from traffic', { C: 5.8, R: 8.2 }, { small: 2, warm: 2, 'r:oot': 4 }, 'Quiet! With a parking lot!') ] },
+{ id: 'yutrack', q: 'Where are you in ten years?', when: c => us(c) && c.land === 'us' && some(c, 'college', 'mo') && (c.u.C ?? 0) > 5, o: [
+  o('🧪', 'Teaching Torah and philosophy in the same class', { C: 9.4, R: 5.5 }, { torahumadda: 5, mo: 2 }, 'The class is full. They all have questions. Good luck.'),
+  o('💼', 'In an office, with a Gemara in the top drawer', { C: 8, R: 7.4 }, { college: 4, lit: 2 }, 'I just heard a shadchan drop a phone.'),
+  o('🧠', 'Still asking everyone "but does that make sense?"', { B: 9, C: 7.5, M: 1.5 }, { rational: 6, rambam: 3 }, 'Does it? Now I am not sure either.'),
+  o('🎙️', 'Running a shul, and every meeting in it', { R: 4 }, { semicha: 4, pastoral: 5, teach: 3, lib: 1 }, 'Then I hope you like meetings about the roof.'),
+  o('🌆', 'In a quiet town with a big backyard', { C: 5.8, R: 8.2 }, { small: 2, warm: 2, 'r:oot': 4 }, 'Quiet! With a parking lot!') ] },
 
-{ id: 'shuk', q: 'Selichot, 4:30 a.m. Pick your flavor', when: c => lead(c, 'seph') || (c.T.seph || 0) >= 8, o: [
+{ id: 'shuk', q: 'Selichot at 4:30 a.m. What is yours like?', when: c => lead(c, 'seph') || (c.T.seph || 0) >= 8, o: [
   o('📯', 'Like a stadium. The neighbors know the words', { M: 7.8 }, { warm: 3, big: 2 }, 'The neighbors are Ashkenazi. They are getting better.'),
   o('🔤', 'Perfect. Every shva na in its place', { S: 7 }, { dikduk: 8, strict: 1 }, 'You winced at someone\'s kamatz. I saw it.'),
   o('📚', 'Short, because Maran says so, and here is where', { B: 4 }, { halacha: 5 }, 'You brought the sefer. To Selichot.'),
   o('🔯', 'Slow, with kavanot nobody else can see', { M: 9.7 }, { kabbalah: 7 }, 'The first word took eleven minutes.'),
-  o('🏍️', 'Like the guy next to me: new here, and loud', { X: 7 }, { kiruv: 5, beginner: 3 }, 'His motorcycle helmet is saving your seat.'),
-  o('🎓', 'Good, but my friends at home speak English', { C: 6.5, Z: 7.8 }, { gap: 5, he: -4 }, 'We found the one with peanut butter.', il),
-  o('🗽', 'Like Brooklyn, before the traffic', { C: 3.5 }, { 'r:nyc': 4 }, 'There is no "before the traffic".', us) ] },
+  o('🏍️', 'New to me, but I sing the loudest', { X: 7 }, { kiruv: 5, beginner: 3 }, 'His motorcycle helmet is saving your seat.'),
+  o('🎓', 'Beautiful. Then we explain it all in English', { C: 6.5, Z: 7.8 }, { gap: 5, he: -4 }, 'You explained it to the taxi driver too.', il),
+  o('🗽', 'Early! It is Brooklyn. I need parking', { C: 3.5 }, { 'r:nyc': 4 }, 'You found parking? Never move that car.', us) ] },
 
-{ id: 'mechitza', q: 'You run the minyan. Which email do you send?', when: c => lead(c, 'lib', 'egal', 'coed') || c.who === 'c', o: [
-  o('⚖️', 'Fully egalitarian. Everybody leads', { R: 1.2 }, { egal: 5 }, 'Now everybody is responsible for the kugel.'),
-  o('🪟', 'Orthodox, with every door open that can be', { R: 3 }, { lib: 3, mo: 3, egal: -2, pastoral: 2 }, 'You checked every door. Twice.'),
-  o('🎵', 'Four-part harmony is the only rule', { M: 8 }, { sing: 5, egal: 1 }, 'The altos have a WhatsApp group.'),
-  o('🏳️‍🌈', 'It says who we are on the sign, big', { R: .5, M: 7 }, { small: 3, arts: 3, egal: 3 }, 'I like the sign. Good font.'),
-  o('📚', 'Minyan? I came for the texts', { C: 9, M: 5 }, { thought: 4, academic: 3, egalish: 3 }, 'We need a tenth. You are holding a book. Close enough.'),
-  o('🌊', 'No minyan. A discussion, on a beach', { R: 0, C: 9.5 }, { secular: 8, beach: 2, volunteer: 1 }, 'Someone brought a Bialik poem and a watermelon.', il) ] },
+{ id: 'mechitza', q: 'You are starting a minyan. What is the one big rule?', when: c => some(c, 'egal', 'secular') || lead(c, 'lib'), o: [
+  o('⚖️', 'Men and women do everything, the same', { R: 1.2 }, { egal: 5 }, 'Now everybody is responsible for the kugel.'),
+  o('🪟', 'As open as Orthodox halacha allows', { R: 3 }, { lib: 3, mo: 3, egal: -2, pastoral: 2 }, 'You checked every door. Twice.'),
+  o('🎵', 'Everybody sings. In harmony', { M: 8 }, { sing: 5, egal: 1 }, 'The altos have a WhatsApp group.'),
+  o('🏳️‍🌈', 'Come exactly as you are', { R: .5, M: 7 }, { small: 3, arts: 3, egal: 3 }, 'They came. In pajamas. A rule is a rule.'),
+  o('📚', 'Keep it short. We have texts to study', { C: 9, M: 5 }, { thought: 4, academic: 3, egalish: 3 }, 'We need a tenth. You are holding a book. Close enough.'),
+  o('🌊', 'No davening. We talk, on the beach', { R: 0, C: 9.5 }, { secular: 8, beach: 2, volunteer: 1 }, 'Someone brought a Bialik poem and a watermelon.', il) ] },
 
-{ id: 'hebrew', q: 'How is your Hebrew?', when: c => c.land !== 'us' && some(c, 'he') && !lead(c, 'yid') && c.who !== 'c', o: [
+{ id: 'hebrew', q: 'How is your Hebrew?', when: c => c.land !== 'us' && some(c, 'he') && !lead(c, 'yid'), o: [
   o('🗣️', 'I argue with taxi drivers and win', {}, { he: 4 }, 'Nobody wins. But I respect it.'),
   o('📖', 'I read fine. I speak like the Mishnah', {}, { he: 1 }, 'You asked for a bus in Aramaic.'),
   o('🥙', '"Ani rotzeh… laffa"', { X: 5 }, { he: -5, gap: 1.5 }, 'A complete sentence. A complete meal.') ] },
+
+// three more, about whatever the front-runners still disagree on
+{ id: 'sliders2', kind: 'sliders', q: 'Three more. What would you do?', hint: 'Slide all three', axes: c => {
+  const rs = c.rank.slice(0, 20);
+  return ['R', 'Z', 'C', 'B', 'X'].map(k => [k, AXIS_W[k] * Math.sqrt(spread(rs, r => r.y.v[k])) / (1 + .12 * (c.d[k] || 0))]).sort((a, b) => b[1] - a[1]).slice(0, 3).map(x => x[0]); } },
 
 { id: 'where', q: c => c.land === 'us' ? 'Where do you get off the train?' : 'Where do you get off the train?', when: c => c.regions.length > 1 && !c.done('terrain'), o: [
   ['nyc', '🚇', 'New York City. I need noise', 'You asked for noise. It is a leaf blower.'],
@@ -243,7 +325,7 @@ const CARDS = [
   ['college', 'Jeremy, 21', 'Holds an organic chemistry book inside his Gemara. Or the other way around.', { college: 3, torahumadda: 1 }],
   ['nature', 'Noam, 20', 'Learns outside. A goat ate his Tosafos. He forgave the goat.', { nature: 3, arts: .5 }],
   ['kabbalah', 'Reb Zushe, age unclear', 'Told you your name before you said it. Drinks tea. Never blinks.', { kabbalah: 3, breslov: 1.5 }],
-  ['tanach', 'Tali, 19', 'Has found a chiasm. It is always a chiasm. This one is actually a chiasm.', { tanach: 3 }],
+  ['tanach', 'Elisha, 19', 'Has found a chiasm. It is always a chiasm. This one is actually a chiasm.', { tanach: 3 }],
   ['volunteer', 'Benny, 20', 'Late to learn with you because he was delivering food to a widow. You can\'t even be mad.', { volunteer: 3 }],
   ['egal', 'Rachel, 27', 'Will learn with anyone, footnotes everything, and brought a babka.', { egal: 3, lib: 1.5 }],
   ['beginner', 'Tyler, 26', 'Was a drummer until March. Asks the question everyone else is too scared to ask.', { beginner: 3, kiruv: 1.5 }],
@@ -279,43 +361,55 @@ const DUELS = [
   D('old', 'Meah Shearim in the rain', { R: 9.8, M: 9 }, { breslov: 3, antiz: 1.5, small: .5 }, 'A new building with an elevator', { C: 2 }, { big: 2, breslov: -2 }),
   D('hebrew', 'All in Hebrew, bring it on', {}, { he: 3 }, 'English please, I have big thoughts', {}, { he: -3 }),
 ];
-const DUEL_N = 4, BLIND_N = 2;
-const DUEL_Q = ['This or that?', 'Quick! No thinking', 'Okay, but which one is more you?', 'Last one like this, bli neder'];
+const DUEL_N = 3, BLIND_N = 2, DEEP_N = 5;
+const DUEL_Q = ['This or that?', 'Quick! No thinking', 'Last one like this, bli neder'];
 
 // ——— Scoring ———
 const tagPts = (y, g) => { let s = 0; for (const k in g) if (k.startsWith('r:') ? y.region === k.slice(2) : y.tags.includes(k)) s += g[k]; return s; };
+// How much a yeshiva agrees with an option
+const fit = (y, op) => { let w = 0, n = 0; for (const k in op.v) { w += (op.v[k] - y.v[k]) ** 2; n++; } return 1.2 * tagPts(y, op.g) - (n ? 1.6 * Math.sqrt(w / n) : 0); };
+// How likely each yeshiva's own student is to pick option j out of the ones on the table (a log). Not picking something is a clue too.
+const _fit = new Map();
+const fits = op => { let f = _fit.get(op); if (!f) _fit.set(op, f = _Y.map(y => fit(y, op) / TUNE.heat)); return f; };
+function clue(L, op, list, w) {
+  const mine = fits(op), all = list.map(fits);
+  for (let i = 0; i < L.length; i++) { let t = 0; for (const f of all) t += Math.exp(f[i] - mine[i]); L[i] -= w * Math.log(t); }
+}
 const byId = Object.fromEntries(FLOW.map(q => [q.id, q]));
 
-// answers: [{ id, p }] in order. p = option numbers, slider values, { cardId: true/false }, 'a'/'b', or a yeshiva number
+// answers: [{ id, p }] in order. p = option numbers, { scale: 0–10 }, { cardId: true/false }, 'a'/'b', or a yeshiva number
 function state(answers) {
-  const n = {}, d = {}, T = {}, direct = {}; let who = null, land = null;
+  const n = {}, d = {}, T = {}, direct = {}, L = new Float64Array(_Y.length); let land = null;
   const add = (op, w = 1) => { for (const k in op.v) { n[k] = (n[k] || 0) + op.v[k] * w; d[k] = (d[k] || 0) + w; }
     for (const k in op.g) T[k] = (T[k] || 0) + op.g[k] * w; };
   for (const { id, p } of answers) {
-    if (id.startsWith('duel:')) { add(DUELS.find(x => x.id === id.slice(5))[p], .8); continue; }
+    if (id.startsWith('duel:')) { const x = DUELS.find(x => x.id === id.slice(5)); clue(L, x[p], [x.a, x.b], 1); add(x[p], .8); continue; }
     if (id.startsWith('blind:')) { p.shown.forEach(i => direct[i] = (direct[i] || 0) + (i === p.pick ? 7 : p.pick == null ? -5 : -1.5)); continue; }
     const q = byId[id];
-    if (q.kind === 'sliders') q.o.forEach((s, j) => { n[s.ax] = (n[s.ax] || 0) + p[j] * 1.6; d[s.ax] = (d[s.ax] || 0) + 1.6; });
+    if (q.kind === 'sliders') for (const k in p) { // p = { scale: 0–10 }
+      n[k] = (n[k] || 0) + p[k] * TUNE.slide; d[k] = (d[k] || 0) + TUNE.slide;
+      const e = (p[k] - 5) / 5, g = e < 0 ? SLIDES[k].lo : SLIDES[k].hi; for (const t in g) T[t] = (T[t] || 0) + g[t] * Math.abs(e) * TUNE.slideTag; }
     else if (q.kind === 'swipe') for (const k in p) { const g = CARDS.find(x => x[0] === k)[3]; for (const t in g) T[t] = (T[t] || 0) + g[t] * (p[k] ? .8 : -.5); }
-    else { p.forEach(j => add(q.o[j], 1 / Math.sqrt(p.length)));
-      if (id === 'who') who = 'mwc'[p[0]];
+    else {
+      if (id !== 'where') { const u = {}; for (const k in n) u[k] = n[k] / d[k]; const list = q.o.filter((op, j) => p.includes(j) || !op.show || op.show({ u, T, land })); p.forEach(j => clue(L, q.o[j], list, 1 / Math.sqrt(p.length))); }
+      p.forEach(j => add(q.o[j], 1 / Math.sqrt(p.length)));
       if (id === 'land') land = ['il', 'us', 'any'][p[0]]; }
   }
   const u = {}; for (const k in n) u[k] = n[k] / d[k];
-  const pool = _Y.filter(y => (!who || (who === 'm' ? y.who !== 'w' : who === 'w' ? y.who !== 'm' : y.who === 'c')) && (!land || land === 'any' || y.land === land));
+  const pool = _Y.filter(y => (y.who !== 'c' || (u.R ?? 0) < LEFT) && (!land || land === 'any' || y.land === land));
   const rank = pool.map(y => {
     let s = 0, w = 0;
     for (const k in u) { const c = AXIS_W[k] * Math.min(1, .45 + d[k] * .2); s += c * (u[k] - y.v[k]) ** 2; w += c; }
-    const far = w ? Math.sqrt(s / w) : 0, t = tagPts(y, T) / Math.sqrt(2.2 + y.tags.length * .35);
-    return { y, far, t, s: 60 - 7 * far + 1.7 * t + (direct[y.i] || 0) };
+    const far = w ? Math.sqrt(s / w) : 0, t = tagPts(y, T) / Math.sqrt(TUNE.base + y.tags.length * TUNE.len);
+    return { y, far, t, s: 60 - TUNE.far * far + TUNE.tag * t + TUNE.clue * L[y.i] + (direct[y.i] || 0) };
   }).sort((a, b) => b.s - a.s || a.y.i - b.y.i);
   const top = rank.slice(0, 16);
-  const c = { u, T, who, land, rank, d,
+  const c = { u, T, land, rank, d,
     near: tags => top.length ? top.filter(r => r.y.tags.some(t => tags.includes(t))).length / top.length : 0,
     regions: [...new Set(rank.slice(0, 40).map(r => r.y.region))],
     done: id => answers.some(a => a.id === id) };
   // at least 4: the blind date always seats four
-  c.left = Math.max(Math.min(4, rank.length), rank.filter(r => r.s > rank[0].s - Math.max(12, 40 - answers.length * 1.4)).length);
+  c.left = Math.max(Math.min(4, rank.length), rank.filter(r => r.s > rank[0].s - Math.max(16, 105 - answers.length * 3.6)).length);
   return c;
 }
 
@@ -323,17 +417,31 @@ function state(answers) {
 const spread = (rs, f) => { const x = rs.map(f), m = x.reduce((a, b) => a + b, 0) / x.length; return x.reduce((a, b) => a + (b - m) ** 2, 0) / x.length; };
 const opts = (q, c) => q.o.map((op, j) => ({ ...op, j })).filter(op => !op.show || op.show(c));
 
+// The deep question that splits the front-runners into the most even groups
+function deepest(c, seen) {
+  const rs = c.rank.slice(0, 24); let best = null, top = 0;
+  for (const q of FLOW) {
+    if (!q.deep || seen(q.id) || (q.when && !q.when(c))) continue;
+    const list = opts(q, c), sum = list.map(() => 0);
+    for (const x of rs) { const e = list.map(op => Math.exp(fit(x.y, op))), t = e.reduce((a, b) => a + b, 0); e.forEach((v, j) => { sum[j] += v / t / rs.length; }); }
+    const h = -sum.reduce((s, p) => s + (p > 0 ? p * Math.log(p) : 0), 0);
+    if (h > top) { top = h; best = q; }
+  }
+  return best;
+}
+
 function next(answers) {
   const c = state(answers), seen = id => answers.some(a => a.id === id);
-  for (const q of FLOW) {
-    if (seen(q.id) || (q.when && !q.when(c))) continue;
+  for (let q of FLOW) {
+    if (q.id === 'POOL') { if (answers.filter(a => byId[a.id]?.deep).length >= DEEP_N) continue; q = deepest(c, seen); if (!q) continue; }
+    else if (q.deep || seen(q.id) || (q.when && !q.when(c))) continue;
     if (q.kind === 'swipe') {
       const rs = c.rank.slice(0, 24);
-      const cards = CARDS.map(k => [k, spread(rs, r => tagPts(r.y, k[3]))]).filter(x => x[1] > 0 && (x[0][0] !== 'tanach' && x[0][0] !== 'egal' || c.who !== 'm')).sort((a, b) => b[1] - a[1]).slice(0, q.n).map(x => x[0]);
+      const cards = CARDS.map(k => [k, spread(rs, r => tagPts(r.y, k[3]))]).filter(x => x[1] > 0 && (x[0][0] !== 'egal' || (c.u.R ?? 5) < LEFT)).sort((a, b) => b[1] - a[1]).slice(0, q.n).map(x => x[0]);
       if (cards.length < 3) continue;
       return { id: q.id, kind: 'swipe', q: q.q, hint: q.hint, cards, c };
     }
-    const list = q.kind === 'sliders' ? q.o : opts(q, c);
+    const list = q.kind === 'sliders' ? q.axes(c).map(ax => ({ ax, ...SLIDES[ax] })) : opts(q, c);
     return { id: q.id, kind: q.kind || 'tiles', q: typeof q.q === 'function' ? q.q(c) : q.q, hint: q.hint, max: q.max || 1, o: list, c };
   }
   const duels = answers.filter(a => a.id.startsWith('duel:')).length, blinds = answers.filter(a => a.id.startsWith('blind:'));
@@ -350,7 +458,7 @@ function next(answers) {
     // the second round brings the first winner back against new faces
     const champ = blinds.length && blinds[0].p.pick != null ? _Y[blinds[0].p.pick] : null;
     const shown = champ ? [champ, ...list.slice(0, 3)] : list;
-    return { id: 'blind:' + (blinds.length + 1), kind: 'blind', q: blinds.length ? (champ ? 'Your letter is back, with competition' : 'Fine! Four new letters') : 'Four secret letters', hint: 'Open them. Which one is about you?', list: shown.slice().sort((a, b) => (a.i * 7919) % 31 - (b.i * 7919) % 31), c };
+    return { id: 'blind:' + (blinds.length + 1), kind: 'blind', q: blinds.length ? (champ ? 'Your letter is back, with competition' : 'Fine! Four new letters') : 'Four letters, no names', hint: 'Open them all. Which one sounds like you?', list: shown.slice().sort((a, b) => (a.i * 7919) % 31 - (b.i * 7919) % 31), c };
   }
   return { id: 'end', kind: 'end', c };
 }
@@ -358,7 +466,7 @@ function next(answers) {
 // A rough count of what is still to come, for the progress bar
 function togo(answers) {
   const c = state(answers), seen = id => answers.some(a => a.id === id);
-  const flow = FLOW.filter(q => !seen(q.id) && (!q.when || q.when(c))).length;
+  const flow = FLOW.filter(q => !q.deep && q.id !== 'POOL' && !seen(q.id) && (!q.when || q.when(c))).length + Math.max(0, DEEP_N - answers.filter(a => byId[a.id]?.deep).length);
   return flow + Math.max(0, DUEL_N - answers.filter(a => a.id.startsWith('duel:')).length) + Math.max(0, BLIND_N - answers.filter(a => a.id.startsWith('blind:')).length);
 }
 
@@ -366,12 +474,12 @@ const percent = r => Math.round(Math.max(31, Math.min(99, 98 - Math.max(0, r.far
 
 // Things the Mashgiach notices when two answers don't go together
 const CATCH = [
-  [a => a('midnight', 5) && a('stage', 3), 'You need a recharge AND you are up for vasikin. Pick a battery.'],
+  [a => a('midnight', 5) && a('stage', 3), 'You forgot why we sing AND you are up for vasikin. We need to talk.'],
   [a => a('head', 0) && a('yom', 0), 'Brim down, flag cape. I have so many questions and I love it.'],
-  [a => a('head', 2) && a('aunt', 2), 'A shtreimel and a mattress topper. You contain multitudes.'],
+  [a => a('head', 2) && a('aunt', 2), 'A shtreimel AND a college hoodie. I would like to see that.'],
   [a => a('head', 4) && a('yom', 3), 'A knitted kippah, saying Tachanun loudly. You are a one-man machlokes.'],
   [a => a('red', 1) && a('rambam', 4), 'You debunked the string and then went "deeper level". Interesting.'],
-  [a => a('stage', 1) && a('midnight', 3), 'You owe a man a shtickel Torah and you are ordering fries!'],
+  [a => a('stage', 1) && a('midnight', 3), 'Years of learning, and at 1:47 a.m. you chose fries. Correct.'],
   [a => a('head', 1) && a('midnight', 4), 'A bent hat and free will. Did you choose the bend?'],
   [a => a('stage', 0) && a('rambam', 0), 'Eighteen years old and already "tzvei dinim". Your poor chavrusa.'],
   [a => a('head', 0) && a('cholent', 4), 'Brim down, quinoa in the pot. Your mother knows?'],
@@ -385,10 +493,11 @@ function remark(answers) {
   const hit = CATCH.find(([f]) => f(has) && !f(before)); if (hit) return hit[1];
   const q = byId[last.id];
   if (q && !q.kind) return q.o[last.p[last.p.length - 1]].say;
-  if (last.id === 'sliders') return last.p[0] > 8 && last.p[1] < 3 ? 'Six hours of learning and a falafel in the library! I need to lie down.' : last.p[0] < 3 && last.p[1] < 3 ? 'A nap and a falafel. You are on vacation inside.' : last.p[2] > 8 ? 'You are the chazzan AND you are crying. Tissues are by the bimah.' : last.p[2] < 2 ? 'You checked your watch. The chazzan saw!' : 'Balanced. Suspicious, but balanced.';
+  if (last.id === 'sliders') { const { I, S, M } = last.p; return I > 8 && S < 3 ? 'Six hours of learning and a falafel in the library! I need to lie down.' : I < 3 && S < 3 ? 'A nap and a falafel. You are on vacation inside.' : M > 8 ? 'You are the chazzan AND you are crying. Tissues are by the bimah.' : M < 2 ? 'You checked your watch. The chazzan saw!' : S > 8 ? 'You laminated it! Can you do my parking spot?' : I > 8 ? 'They called your name four times. Beautiful.' : 'Balanced. Suspicious, but balanced.'; }
+  if (last.id === 'sliders2') { const { R, Z, C, B, X } = last.p; return Z > 9 ? 'That was YOUR car? Slow down, please.' : B > 9 ? 'You lost a friend, but you defined "it".' : X > 9 ? 'Okay! Sit. In the beginning…' : C > 9 ? 'The audio guide is crying.' : R < 1.5 ? 'They ARE nice sandals.' : C < 1 ? 'A museum is a big genizah with a gift shop.' : R > 9 ? 'The invitation was written about you.' : B < 1 ? 'Yes or no! I like it. We save so much time.' : 'Very interesting. I wrote something down. Don\'t worry about it.'; }
   if (last.id === 'chavrusa') { const y = Object.values(last.p).filter(Boolean).length; return y === 0 ? 'Nobody? You will be learning with the wall.' : y >= 5 ? 'You said yes to nearly everyone. Shidduchim will be easy.' : `${y === 1 ? 'One yes' : y + ' yeses'}. They said yes too. I didn't tell them about the snoring.`; }
   if (last.id.startsWith('blind:')) return last.p.pick == null ? 'None? The mailman is a little hurt.' : 'Ooh! I wrote that one myself.';
   return '';
 }
 
-if (typeof module !== 'undefined') module.exports = { FLOW, CARDS, DUELS, state, next, togo, percent, remark, tagPts, opts };
+if (typeof module !== 'undefined') module.exports = { fit, TUNE, SLIDES, FLOW, CARDS, DUELS, state, next, togo, percent, remark, tagPts, opts };

@@ -1,18 +1,18 @@
 // The yeshivas. One line each:
-// name | town | region | who (m men, w women, c everyone) | tags | R Z C I B M S X | what it is | you belong here if…
+// name | town | region | who (m men, c men and women: only the ones on the far left) | tags | R Z C I B M S X | what it is | you belong here if…
 // R how far right (0 pluralist, 10 very yeshivish)   Z Zionist   C college and the wide world   I hours of learning
 // B lomdus (0 practical, 10 pure analysis)   M heart, singing, chassidus   S strictness   X good for beginners
 // The numbers are one person's friendly guess, not a ranking.
 const RAW = `
 Beth Medrash Govoha (BMG)|Lakewood, NJ|nj|m|lit lomdus big post|9.3 2.5 3 9.6 8 3 5 1|The giant. The biggest yeshiva in America, with a town built around it.|You need a map, a schedule and a bike to find your own chavrusa.
-Ner Israel|Baltimore, MD|oot|m|lit big college mussar|8.6 4 6 8.7 7 4 6.5 3|A classic Litvish yeshiva with its own campus, known for letting talmidim do college at night.|You have a blatt shiur at noon and an accounting final at seven.
-Telshe Cleveland|Wickliffe, OH|oot|m|lit lomdus mussar strict|9.3 2 1.5 9 8.8 3 9 1.5|Telz, moved from Lithuania to Ohio. Order, logic and seriousness.|You came to seder early and you were still the last one there.
-Telshe Chicago|Chicago, IL|oot|m|lit lomdus mussar|9 2.5 2.5 8.8 8.4 3.5 8 2|The Chicago branch of the Telz tradition.|You say "Telzer derech" and also "deep dish".
-Telshe Riverdale|Bronx, NY|nyc|m|lit lomdus small|9 2.5 3 8.7 8.4 3.5 7 2|Telz in the Bronx: a small yeshiva on a quiet hill.|You tell people you live in the Bronx just to see their face.
-Chofetz Chaim (RSA)|Queens, NY|nyc|m|lit mussar lomdus teach big|8.3 4 5 8.7 9 4.5 6 3.5|Slow, deep Gemara, lots of mussar, and a mission to go teach Torah all over America.|You spent a month on one Tosafos and called it "a quick overview".
+Ner Israel|Baltimore, MD|oot|m|lit big college mussar slabodka|8.6 4 6 8.7 7 4 6.5 3|A classic Litvish yeshiva with its own campus, known for letting talmidim do college at night.|You have a blatt shiur at noon and an accounting final at seven.
+Telshe Cleveland|Wickliffe, OH|oot|m|lit lomdus mussar strict telz|9.3 2 1.5 9 8.8 3 9 1.5|Telz, moved from Lithuania to Ohio. Order, logic and seriousness.|You came to seder early and you were still the last one there.
+Telshe Chicago|Chicago, IL|oot|m|lit lomdus mussar telz|9 2.5 2.5 8.8 8.4 3.5 8 2|The Chicago branch of the Telz tradition.|You say "Telzer derech" and also "deep dish".
+Telshe Riverdale|Bronx, NY|nyc|m|lit lomdus small telz|9 2.5 3 8.7 8.4 3.5 7 2|Telz in the Bronx: a small yeshiva on a quiet hill.|You tell people you live in the Bronx just to see their face.
+Chofetz Chaim (RSA)|Queens, NY|nyc|m|lit mussar lomdus teach big slabodka|8.3 4 5 8.7 9 4.5 6 3.5|Slow, deep Gemara, lots of mussar, and a mission to go teach Torah all over America.|You spent a month on one Tosafos and called it "a quick overview".
 Chaim Berlin|Brooklyn, NY|nyc|m|lit lomdus thought big|8.8 2.5 4.5 8.8 8 5.5 5.5 2|A Brooklyn powerhouse with a taste for deep Jewish thought, in the path of Rav Hutner.|You read Pachad Yitzchak for fun, then again to understand it.
 Torah Vodaath|Brooklyn, NY|nyc|m|lit heimish big|8.7 3 4.5 8.3 7 5.5 5.5 3|One of the oldest big yeshivas in America. Litvish learning with a chassidish heartbeat.|Your grandfather went here. So did everyone else's.
-Mir Brooklyn|Brooklyn, NY|nyc|m|lit mussar lomdus|9.1 2.5 3 8.9 7.8 4 6.5 2|Mirrer Yeshiva on Ocean Parkway, rebuilt after Shanghai.|You bring up Shanghai within five minutes of meeting anyone.
+Mir Brooklyn|Brooklyn, NY|nyc|m|lit mussar lomdus kelm|9.1 2.5 3 8.9 7.8 4 6.5 2|Mirrer Yeshiva on Ocean Parkway, rebuilt after Shanghai.|You bring up Shanghai within five minutes of meeting anyone.
 Philly|Philadelphia, PA|oot|m|lit lomdus strict elite|9.2 2.5 2.5 9.3 8.7 3 8 1|The Talmudical Yeshiva of Philadelphia. Small numbers, enormous reputation.|Your bechina was more stressful than your SAT, your road test and your vort combined.
 Scranton (Beth Moshe)|Scranton, PA|oot|m|lit mussar small|8.9 2.5 2.5 8.7 7.8 4 7 2|A mountain-town yeshiva where nothing distracts you from learning.|Everyone makes the Office joke. You have never seen it. (Sure.)
 Mesivtha Tifereth Jerusalem (MTJ)|Lower East Side, NY|nyc|m|lit halacha small post|8.8 3 4 8 5 4 4.5 3|Rav Moshe Feinstein's yeshiva. Halacha lives here.|You settle every argument with "let's look at the Igros Moshe".
@@ -26,7 +26,7 @@ Yeshiva Derech Chaim|Brooklyn, NY|nyc|m|lit lomdus post|8.9 2.5 4 8.7 8 4 5 1.5|
 Yeshivas Novominsk|Brooklyn, NY|nyc|m|lit chas heimish strict|9.4 2 2.5 8.7 7 6 7.5 1.5|Kol Yehuda: a chassidish court with a yeshivish-style beis medrash.|You own a beketshe and a strong opinion on Rav Chaim.
 Bais Binyomin|Monsey, NY|monsey|m|lit lomdus|9 2.5 3 9 8.6 3.5 6.5 1.5|The yeshiva formerly known as "Stamford", now in Monsey.|You still call it Stamford.
 Beth Shraga|Monsey, NY|monsey|m|lit mussar small|8.9 2.5 3 8.5 7.3 4 6 2.5|One of Monsey's veteran yeshivas.|You remember when Monsey had trees. Or your rebbi does, often.
-Central Yeshiva Beth Joseph (Novardok)|Airmont, NY|monsey|m|lit mussar small|9.2 2 2 8.6 6.5 5.5 7.5 2|Heir to Novardok, the most fearless mussar movement ever.|You would walk into a pharmacy and ask for nails. For your middos.
+Central Yeshiva Beth Joseph (Novardok)|Airmont, NY|monsey|m|lit mussar small novardok|9.2 2 2 8.6 6.5 5.5 7.5 2|Heir to Novardok, the most fearless mussar movement ever.|You would walk into a pharmacy and ask for nails. For your middos.
 Ohr HaMeir (Peekskill)|Cortlandt Manor, NY|monsey|m|lit mussar nature|8.9 2.5 3 8.6 7.5 4 6.5 2|A Hudson Valley yeshiva with a big campus and fresh air.|You saw a deer during second seder and gave it a vort.
 South Fallsburg (Zichron Moshe)|South Fallsburg, NY|monsey|m|lit mussar nature strict|9.5 1.5 1 9.2 8 5 8 1|Serious Torah in the Catskills, all year and not just in summer.|You know the Catskills in February. Nobody should know that.
 Yeshiva Gedolah of Passaic|Passaic, NJ|nj|m|lit lomdus mussar strict|9.2 2 2 9.1 8.5 3.5 8 1|A top-tier Litvish yeshiva in a warm New Jersey town.|You can say "chap a shtickel lomdus" with a straight face.
@@ -37,13 +37,13 @@ Yesodei HaTorah|Lakewood, NJ|nj|m|lit lomdus|9.2 2 2.5 8.9 7.8 4 6.5 1.5|A Lakew
 Toras Chaim Lakewood|Lakewood, NJ|nj|m|lit warm|9 2.5 3 8.6 7.2 5 6 2.5|One of the many batei medrash that make Lakewood Lakewood.|Someone asked "which yeshiva in Lakewood?" and you got tired just thinking about it.
 Bais Medrash Toras Chesed|Lakewood, NJ|nj|m|lit warm small|8.9 2.5 3 8.5 7 5.3 6 3|A smaller Lakewood yeshiva for guys who like being known by name.|You want Lakewood learning without needing a badge to get in.
 Rabbi Jacob Joseph (RJJ)|Edison, NJ|nj|m|lit college warm|8.2 4 5.5 8 6.8 4.5 5 3.5|A historic New York name that moved out to Edison.|You are 120 years old in school pride.
-Rochester (TIUNY)|Rochester, NY|oot|m|lit mussar small teach|8.4 3.8 4.5 8.4 8.5 4.5 6 3.5|A Chofetz Chaim branch in the snow belt.|You learned hilchos muktzeh with a snow shovel in hand.
+Rochester (TIUNY)|Rochester, NY|oot|m|lit mussar small teach slabodka|8.4 3.8 4.5 8.4 8.5 4.5 6 3.5|A Chofetz Chaim branch in the snow belt.|You learned hilchos muktzeh with a snow shovel in hand.
 Talmudic College of Florida|Miami Beach, FL|oot|m|lit lomdus beach|8.7 3 4 8.6 8 4.5 5.5 3|Litvish lomdus under the palm trees.|Your black hat has a tan line.
 Yeshiva Gedolah of Greater Detroit|Oak Park, MI|oot|m|lit lomdus|9 2.5 3 8.9 8 4 6.5 2|A strong Midwest yeshiva in a friendly community.|Three families are fighting over you for Shabbos lunch.
 Yeshiva of Greater Washington|Silver Spring, MD|oot|m|lit thought college warm|8.3 4.5 6 8.3 7 5.5 5 3.5|Tiferes Gedaliah: a thoughtful yeshiva near DC that thinks hard about real life.|You can argue about a Ramchal and the Beltway in one breath.
 Yeshiva Toras Chaim of Denver|Denver, CO|oot|m|lit mussar nature|8.9 2.8 3.5 8.5 7.3 4.5 6.5 3|A pioneering yeshiva a mile high.|You get dizzy from the sugya. Or it is the altitude.
 Yeshiva Gedolah of Waterbury|Waterbury, CT|oot|m|lit warm sing sports big|8.3 3.8 4.5 8 6.3 7 4 5|A big-hearted yeshiva known for warmth, ruach and seeing the good in every bochur.|You have cried at a kumzitz and dunked on someone the same night.
-Wisconsin Institute for Torah Study (WITS)|Milwaukee, WI|oot|m|lit teach college small|8.2 4 5.5 8 8 4.5 5.5 4|A lakefront Milwaukee yeshiva in the Chofetz Chaim family.|You have worn a coat over a coat over a tzitzis.
+Wisconsin Institute for Torah Study (WITS)|Milwaukee, WI|oot|m|lit teach college small slabodka|8.2 4 5.5 8 8 4.5 5.5 4|A lakefront Milwaukee yeshiva in the Chofetz Chaim family.|You have worn a coat over a coat over a tzitzis.
 Bais HaMedrash of Baltimore|Baltimore, MD|oot|m|lit warm small|8.8 2.8 3.5 8.5 7.2 5 6 3|Baltimore's other yeshiva: smaller and personal.|You keep having to say "no, not Ner Yisroel".
 Yeshiva Zichron Aryeh|Bayswater, NY|li|m|lit warm small|8.7 3 4.5 8.4 7.2 5 5 3|A Far Rockaway–area yeshiva with a neighborly feel.|You fall asleep to planes landing at JFK and call it white noise.
 Heichal Dovid|Far Rockaway, NY|li|m|lit lomdus small|8.8 3 4 8.6 7.7 4 6 2|A Far Rockaway beis medrash for growing learners.|You can point to five yeshivas from your dorm window.
@@ -54,7 +54,6 @@ Lander College for Men (Beis Medrash L'Talmud)|Queens, NY|nyc|m|college lit mo l
 Yeshiva University (YU / RIETS)|Washington Heights, NY|nyc|m|mo college lomdus big torahumadda|5.6 8.6 9.6 7.4 8.2 4 3 4.5|Torah Umadda headquarters: world-class roshei yeshiva and organic chemistry in one building.|You heard a two-hour shiur, a finance lecture and a Maccabeats joke before dinner.
 Hebrew Theological College|Skokie, IL|oot|m|mo college halacha|7 6.8 7.5 7.4 6.5 4 4.5 3.5|"Skokie": a Midwest yeshiva that has trained American rabbis for a century.|You believe a hot dog has no ketchup and a rabbi has a good sense of humor.
 Yeshivat Chovevei Torah (YCT)|Riverdale, NY|nyc|m|lib mo pastoral post semicha college|2.8 7 9 6.6 5.5 6 2 4|An open-minded Modern Orthodox rabbinical school with pastoral training and big questions welcome.|You asked "but how did that make the Tanna feel?" and everyone took notes.
-Yeshivat Maharat|Bronx, NY|nyc|w|lib mo pastoral post semicha halacha|2.6 7 9 7 5.5 6 2.5 3|The first yeshiva in North America to ordain Orthodox women as clergy.|You can pasken it, preach it and organize the meal train for it.
 Hadar|Upper West Side, NY|nyc|c|egal lib sing thought halacha|1.4 6 9 7 6.5 7.8 2 5|A traditional, egalitarian yeshiva with serious text study and gorgeous singing.|You harmonize. At Mincha. On a Tuesday.
 Drisha|New York, NY|nyc|c|lib mo egalish thought tanach|3 6.8 9 6.6 7 5 1.5 5|A pioneer in high-level Talmud learning for women, now with programs for everyone.|You have been waiting for someone to ask what you think of the Ritva.
 SVARA|Chicago, IL|oot|c|lib egal small arts beginner|.4 2.5 8.5 5.5 6 7 1 8|A "traditionally radical" queer yeshiva where everyone cracks open Talmud in the original.|You looked up one word in Jastrow and had a feeling.
@@ -89,9 +88,9 @@ Brisk: Rav Avrohom Yehoshua's|Jerusalem|jlm|m|lit brisk lomdus elite|10 0 .1 9.8
 Brisk: Rav Dovid's|Gush Shmonim, Jerusalem|jlm|m|lit brisk lomdus elite|9.8 .3 .3 9.7 10 1.2 5.5 0|The Brisk that generations of Americans mean when they say "I learned by Rav Dovid".|You waited outside a door for three weeks and call it the best zman of your life.
 Mir Yerushalayim|Jerusalem|jlm|m|lit big lomdus post|9.3 2 1.5 9.4 8 4 3 2|The largest yeshiva around: thousands of men, every kind of shiur, and one very packed street.|You found your seat, your chavrusa and your rebbi by getting lost.
 Mir Brachfeld|Modiin Illit|center|m|lit big lomdus he|9.4 1.5 1 9.3 8 3.5 6 1|The Mir's branch in Brachfeld, full of strong Israeli bochurim.|You like the Mir but want to see the floor.
-Chevron|Givat Mordechai, Jerusalem|jlm|m|lit lomdus big he elite|9.2 1.8 1 9.4 8.5 3.5 4 .6|Knesses Yisrael, straight from Slabodka by way of Chevron. Proud, polished, brilliant.|Your hat costs more than your phone. Gadlus ha'adam!
+Chevron|Givat Mordechai, Jerusalem|jlm|m|lit lomdus big he elite slabodka|9.2 1.8 1 9.4 8.5 3.5 4 .6|Knesses Yisrael, straight from Slabodka by way of Chevron. Proud, polished, brilliant.|Your hat costs more than your phone. Gadlus ha'adam!
 Ponevezh|Bnei Brak|bb|m|lit lomdus big he elite|9.6 1 .5 9.6 8.8 3 5 .5|The yeshiva on the hill. The most famous address in Bnei Brak.|You believe the sweetest words in Hebrew are "Rav Shach said".
-Slabodka Bnei Brak|Bnei Brak|bb|m|lit lomdus mussar he elite|9.6 1 .5 9.6 8.9 3.5 7 .5|Lithuanian greatness, with a Bnei Brak address.|You stand up straight because you are the crown of creation.
+Slabodka Bnei Brak|Bnei Brak|bb|m|lit lomdus mussar he elite slabodka|9.6 1 .5 9.6 8.9 3.5 7 .5|Lithuanian greatness, with a Bnei Brak address.|You stand up straight because you are the crown of creation.
 Kol Torah|Bayit Vegan, Jerusalem|jlm|m|lit halacha strict he|9.2 2 1.5 9.2 7.3 3.5 8 .8|Founded by German rabbis, and led for decades by Rav Shlomo Zalman Auerbach.|You were on time, and you brought a pen.
 Kamenitz|Jerusalem|jlm|m|lit lomdus he|9.4 1.4 .8 9.2 8.3 3.5 6.5 .7|An old Lithuanian name with a big Jerusalem family.|You think Rav Boruch Ber is relatable.
 Ohr Elchonon|Jerusalem|jlm|m|lit lomdus mussar he|9.4 1.3 .8 9.2 8.2 4 6.5 .8|A strong Israeli Litvish yeshiva carrying Rav Elchonon Wasserman's name.|Your Kovetz Shiurim has more tape than paper.
@@ -100,17 +99,17 @@ Grodno|Ashdod|south|m|lit lomdus beach he|9.4 1.3 .7 9.2 8.8 3.5 6.5 .7|Grodno, 
 Orchos Torah|Bnei Brak|bb|m|lit halacha big he|9.8 .6 .3 9.3 7 3.8 7.5 .7|A large Bnei Brak yeshiva in the world of Rav Shteinman and Rav Chaim Kanievsky.|You measure everything in Chazon Ish shiurim, including soup.
 Beis Mattisyahu|Bnei Brak|bb|m|lit lomdus mussar he|9.6 1 .4 9.3 8.3 4 7 .6|A respected Bnei Brak yeshiva with a deep, careful style.|You wrote three pages on one line, then crossed out two.
 Tiferes Tzion (Wolfson)|Bnei Brak|bb|m|lit mussar he strict|9.6 1 .4 9.2 7.8 4 7.5 .7|A Bnei Brak classic in the spirit of the Chazon Ish.|You have a favorite bench and it has a history.
-Kfar Chassidim (Knesses Chizkiyahu)|Rechasim|north|m|lit mussar nature he|9.4 1.5 .7 9.1 7.8 4.8 7 1|A northern stronghold of mussar near Haifa.|You came to work on your middos and stayed for the view.
+Kfar Chassidim (Knesses Chizkiyahu)|Rechasim|north|m|lit mussar nature he kelm|9.4 1.5 .7 9.1 7.8 4.8 7 1|A northern stronghold of mussar near Haifa.|You came to work on your middos and stayed for the view.
 Nachalas HaLeviim|Haifa|north|m|lit lomdus he|9.3 1.6 .8 9 8 3.8 6.5 .9|A serious Litvish yeshiva in a city better known for the port.|You carry a Ketzos up Mount Carmel.
 Ofakim|Ofakim|south|m|lit mussar he warm|9.4 1.4 .7 9 7.5 4.6 6.5 1|A Negev yeshiva with a proud mussar tradition.|You think the desert is underrated for concentration.
 Ateres Yisrael|Bayit Vegan, Jerusalem|jlm|m|lit lomdus he|9.3 1.5 1 9.3 8.6 3.5 5.5 .7|A leading Israeli Litvish yeshiva in Bayit Vegan.|You can hear three shiurim through one open window.
 Maalot HaTorah|Jerusalem|jlm|m|lit lomdus elite he|9.5 1 .6 9.6 8.8 3.5 6 .5|A small-room, big-brain Jerusalem yeshiva.|You got into a machlokes with the footnotes.
-Beis HaTalmud|Jerusalem|jlm|m|lit mussar post small|9.5 1 .7 9.3 7.5 4.5 7 .8|Quiet greatness in the old style of Mir and Kelm.|You close doors softly, on purpose, as avodah.
+Beis HaTalmud|Jerusalem|jlm|m|lit mussar post small kelm|9.5 1 .7 9.3 7.5 4.5 7 .8|Quiet greatness in the old style of Mir and Kelm.|You close doors softly, on purpose, as avodah.
 Yeshivas Itri|Jerusalem|jlm|m|lit lomdus post heimish|9.1 2 1.5 9 8 4 5 1.8|The Israel Torah Research Institute: the most NASA-sounding name in the yeshiva world.|You tell your boss you did "advanced research in Israel".
 Mercaz HaTorah|Jerusalem|jlm|m|lit lomdus gap small|8.9 2.5 2.5 9 8.4 3.5 6 1.5|Serious beis medrash learning for English speakers.|You came for one year with two suitcases of seforim.
 Torah Ore|Kiryat Mattersdorf, Jerusalem|jlm|m|lit halacha post|9.3 1.8 1.5 9.1 6.8 4.3 5 1.6|Rav Scheinberg's yeshiva, an American-flavored home in Mattersdorf.|You wear more than one pair of tzitzis and feel underdressed.
 Lakewood East|Jerusalem|jlm|m|lit lomdus post|9.3 2 2 9.2 8.2 3.5 5 1.2|The Lakewood style of learning, moved six thousand miles closer to the Kosel.|You miss Lakewood, but not Route 9.
-Toras Moshe (ToMo)|Jerusalem|jlm|m|lit lomdus gap|8.6 3 4 9.2 9.2 3 6 1.2|High-level lomdus for American guys, in the path of Rav Moshe Meiselman and Brisk.|You were told "no fluff" and said "finally".
+Toras Moshe (ToMo)|Jerusalem|jlm|m|lit lomdus gap brisk|8.6 3 4 9.2 9.2 3 6 1.2|High-level lomdus for American guys, in the path of Rav Moshe Meiselman and Brisk.|You were told "no fluff" and said "finally".
 Bais Yisroel (Bais)|Neve Yaakov, Jerusalem|jlm|m|lit gap mussar|9 2.5 2 8.8 7.3 4.5 7 2.5|An English-speaking Litvish yeshiva for post-high-school guys who want to steig.|You use "steig" as a verb, a noun and a greeting.
 Mishkan HaTorah|Jerusalem|jlm|m|lit lomdus post small|8.7 3 3.5 9 8 4 5 1.8|A post-gap-year yeshiva for guys who are not done yet.|Shana Bet ended. Nobody told you.
 Midrash Shmuel|Jerusalem|jlm|m|lit gap thought warm|8.2 4 4.5 8.4 7.3 5.5 4 3|A Shaarei Chesed yeshiva with thinkers, growers and good conversation.|You went for a coffee and came back with a chavrusa in Maharal.
@@ -121,7 +120,7 @@ Aderes HaTorah|Jerusalem|jlm|m|lit gap lomdus small|8.7 3 3 8.8 8 4 6 2|A small,
 Ateret Yerushalayim|Jerusalem|jlm|m|lit gap warm|8 4 4.5 8 6.5 5.5 5 3.5|A gap-year yeshiva with a yeshivish tilt and lots of personal care.|You said "just one year" in the same voice everyone uses.
 Beis Dovid|Jerusalem|jlm|m|lit gap warm small|8.2 3.8 4 8.1 6.6 5.5 5 3.3|A small yeshiva where nobody can hide in the back row.|There is no back row.
 Bircas HaTorah|Old City, Jerusalem|jlm|m|lit gap post warm kotel|8.3 4 3.5 8.6 6.8 5 4.5 4.5|A serious Old City beis medrash that will tell you plainly it is not a party program.|You read "not a party program" and felt seen.
-Chofetz Chaim Yerushalayim|Jerusalem|jlm|m|lit mussar lomdus gap|8.4 4 4 8.7 9 4.5 6 3|The Israel home of the Chofetz Chaim way: depth, skills, mussar.|You finished four lines of Gemara this week. A personal best!
+Chofetz Chaim Yerushalayim|Jerusalem|jlm|m|lit mussar lomdus gap slabodka|8.4 4 4 8.7 9 4.5 6 3|The Israel home of the Chofetz Chaim way: depth, skills, mussar.|You finished four lines of Gemara this week. A personal best!
 Yeshivas Toras Chaim (TC)|Jerusalem area|jlm|m|gap warm sing sports|7 6.5 6 7 5.5 7 3.5 5.5|A gap-year yeshiva with energy, ruach and a lot of heart.|Your first text home was a video of everybody dancing on a Tuesday.
 Ohr Dovid|Jerusalem|jlm|m|gap warm small lit|7.6 5.5 5.5 7.2 5.8 6 4 5.5|A smaller gap-year yeshiva that meets each guy where he is.|You were told you have "potential" for twelve years. These people mean it.
 Har Etzion (Gush)|Alon Shvut, Gush Etzion|judea|m|hesder mo lomdus tanach big gap torahumadda|5.4 8.6 8 8.8 9 4 3.5 2.8|Gush: Brisker lomdus, literary Tanach and Rav Lichtenstein's big, honest mind.|You quoted Milton in a chaburah and somebody corrected the quote.
@@ -211,13 +210,6 @@ Nachal Novea|Tzfat|north|m|breslov he sing nature kabbalah warm|8.9 4 1.2 7.3 2.
 Pardes|Jerusalem|jlm|c|lib egalish thought tanach college beginner|1.8 7 9 6.4 5.8 6 1.5 7.5|An open, non-denominational beis medrash for men and women.|Your chavruta is a Reform cantor, your other chavruta is a lawyer, and all three of you are right.
 Conservative Yeshiva|Jerusalem|jlm|c|egal lib halacha academic beginner|1.8 7.2 9 6.3 5 5.8 2 7|Egalitarian learning that puts tradition and critical study at one table.|You said "it's a later layer of the text" and nobody left the room.
 BINA Secular Yeshiva|Tel Aviv|center|c|lib secular volunteer arts he thought beach|0 7.5 9.5 4 4 5 .8 8|A secular yeshiva. Yes, really: Jewish texts, culture and social action in Tel Aviv.|You don't believe in God, but you do believe in arguing about Him.
-Nishmat|Jerusalem|jlm|w|mo halacha gap thought tanach post|5.4 8 8 7.6 6 5.5 3 4.5|Serious women's learning, famous for training yoatzot halacha.|People text you halacha questions with "sorry if this is weird".
-Matan|Jerusalem|jlm|w|mo tanach thought halacha post|4.9 8.3 8.7 7 6 5.2 2 4.5|A leading center for women's advanced Torah study.|You have a color-coded Tanach and a seven-point outline of Shmuel.
-Midreshet Lindenbaum|Jerusalem|jlm|w|mo halacha lomdus gap hesder post army|4.4 8.8 8.4 7.5 7.4 5 2.3 4|High-level Gemara and halacha for women, with an army track too.|You finished a sugya, laced your boots and left early to change the world.
-Migdal Oz|Gush Etzion|judea|w|mo tanach lomdus gap he nature thought|5 9 8 7.9 7.6 5.5 2.5 3|The women's beit midrash of Har Etzion.|You did a literary structure of Yonah on a napkin, and it held up.
-Midreshet HaRova|Old City, Jerusalem|jlm|w|mo gap kotel warm dl sing volunteer|6 9.2 6.5 6.8 4.8 7.3 3.5 5|A Religious Zionist midrasha in the Jewish Quarter.|You walked to the Kotel "for five minutes" and missed curfew.
-Michlalah|Bayit Vegan, Jerusalem|jlm|w|gap tanach strict college halacha|7.6 6.5 6.5 8.2 5.5 5 6 2.5|A serious women's college with a famous overseas program.|You have a Ramban opinion, a Ramban notebook and a backup Ramban notebook.
-Neve Yerushalayim|Har Nof, Jerusalem|jlm|w|kiruv beginner warm thought big|8 4.5 6 6.4 3.8 6.5 4 9.3|A big Jerusalem campus for women who are new to Torah learning.|You came for a two-week trip and now you own a labeled challah board.
 `;
 const YESHIVAS = RAW.trim().split('\n').map((l, i) => {
   const [name, town, region, who, tags, v, what, sign] = l.split('|');

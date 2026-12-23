@@ -59,7 +59,7 @@ function ask() {
   const B = (o, inner, cls = '', style = '') => `<button class="pk ${cls}" data-j="${o.j}" aria-pressed="false" style="${style}">${inner}</button>`;
   let body = '';
   if (S) body = `<div class="scene s-${q.id}">${S.html(q, B)}</div>${tries ? `<button class="btn next" id="ok" disabled>${S.go}</button>` : ''}`;
-  if (q.kind === 'sliders') body = q.o.map((s, j) => `<div class="sl"><div class="lv" aria-hidden="true"></div><div><label for="s${j}">${s.t}</label><p aria-live="polite"></p><input type="range" id="s${j}" min="0" max="10" value="5"></div></div>`).join('') + '<button class="btn next" id="ok">That\'s me</button>';
+  if (q.kind === 'sliders') body = q.o.map((s, j) => `<div class="sl"><div class="lv" aria-hidden="true">👇</div><div><label for="s${j}">${esc(s.t)}</label><p aria-live="polite">Slide me!</p><input type="range" id="s${j}" min="0" max="10" step="0.5" value="5"></div></div>`).join('') + '<button class="btn next" id="ok" disabled>That\'s me</button>';
   if (q.kind === 'swipe') body = '<div id="deck"></div><div class="two"><button class="btn alt" id="no">✕ Pass</button><button class="btn" id="yes">✓ Learn with me</button></div>';
   const dn = answers.filter(a => a.id.startsWith('duel:')).length % 4, skin = DUEL_SKINS[dn];
   if (q.kind === 'duel') body = `<div class="duel ${skin}">${skin === 'scale' ? '<i class="beam" aria-hidden="true"></i>' : ''}<button data-p="a"><span>${esc(q.a.t)}</span></button>${skin === 'rope' ? '<i class="pull" aria-hidden="true"><s></s></i>' : ''}<button data-p="b"><span>${esc(q.b.t)}</span></button></div>`;
@@ -82,8 +82,19 @@ function ask() {
     if (ok) on('#ok', () => p.length && put(q.id, p));
   }
   if (q.kind === 'sliders') {
-    q.o.forEach((s, j) => { const r = $app.querySelector('#s' + j), box = r.closest('.sl'), f = () => { const l = LEVELS[s.ax][Math.min(4, Math.floor(r.value / 2.2))]; box.querySelector('.lv').textContent = l[0]; box.querySelector('p').textContent = l[1]; r.setAttribute('aria-valuetext', l[1]); }; r.oninput = f; f(); });
-    on('#ok', () => put(q.id, q.o.map((_, j) => +$app.querySelector('#s' + j).value)));
+    const p = {}, num = $app.querySelector('.count b');
+    q.o.forEach((s, j) => {
+      const r = $app.querySelector('#s' + j), box = r.closest('.sl'), pic = box.querySelector('.lv'); let was = -1;
+      const f = () => {
+        p[s.ax] = +r.value; const n = Math.min(s.lv.length - 1, Math.floor(r.value / 10 * s.lv.length)), l = s.lv[n];
+        r.style.setProperty('--p', r.value * 10 + '%'); box.classList.add('set');
+        if (n !== was) { was = n; pic.textContent = l[0]; box.querySelector('p').textContent = l[1]; r.setAttribute('aria-valuetext', l[1]); pic.classList.remove('pop'); void pic.offsetWidth; pic.classList.add('pop'); }
+        num.textContent = Math.min(left(), state([...answers, { id: q.id, p }]).left);   // the count moves while you slide
+        ok.disabled = Object.keys(p).length < q.o.length;
+      };
+      r.oninput = f; r.onpointerup = f; r.onkeyup = e => { if (/Arrow|Home|End|Page|Enter| /.test(e.key)) f(); };   // the middle is an answer too
+    });
+    on('#ok', () => put(q.id, p));
   }
   if (q.kind === 'duel') on('.duel button', e => { if (busy) return; busy = true; e.parentNode.classList.add('won-' + e.dataset.p); setTimeout(() => e.isConnected && put(q.id, e.dataset.p), 520); });
   if (q.kind === 'blind') {
@@ -124,12 +135,14 @@ function result(c) {
     <p class="what">${esc(y.what)}</p>
     <p class="sign"><b>You belong here because:</b> ${esc(y.sign)}</p>
     ${why.length ? `<h3 class="sub">You kept choosing</h3><ul class="why">${why.map(t => `<li>${esc(t[0].toUpperCase() + t.slice(1))}</li>`).join('')}</ul>` : ''}
+    <h3 class="sub">Pack a bag</h3>${MAP([[...spot(y), '🏠', y.town.split(',')[0]]], 'Map: your yeshiva is in ' + y.town)}
     <h3 class="sub">You and them</h3><p class="key"><span><i></i>You</span><span><i></i>Them</span></p>
     ${SCALES.filter(s => c.u[s[0]] !== undefined).map(([k, a, b]) => `<div class="rng"><span>${esc(a)}</span><div class="track"><i class="you" style="left:${c.u[k] * 10}%"></i><i class="them" style="left:${y.v[k] * 10}%"></i></div><span>${esc(b)}</span></div>`).join('')}
     <h3 class="sub">Also saving you a seat</h3><div class="list">${near.map(([z, p]) => row(z, p)).join('')}</div>
     ${c.rank.length > 8 ? `<p class="bye">You would last about four minutes in <b>${esc(far.name)}</b>. It's not them. It's you.</p>` : ''}
     <div class="row"><button class="btn" id="share">Send this to a friend</button><a class="btn alt" style="color:var(--ink);text-decoration:none" href="${esc(look(y))}" target="_blank" rel="noopener">Look it up</a><button class="btn alt" id="again">Take it again</button><button class="btn alt" id="all">See all ${N}</button></div></section>
   <p class="foot">This is a joke quiz with real yeshivas in it. The match is a guess. Before you pack, talk to your rebbi and to the yeshiva.</p>`, 'h2');
+  setTimeout(() => flyTo($app, 0), 900);
   on('#again', () => { answers = []; ask(); }); on('#all', () => go('#all'));
   on('#share', async b => {
     const url = location.href.split('#')[0] + '#from=' + y.i, text = `I belong in ${y.name} (${pct}% match). Where do you belong?`;
@@ -141,14 +154,18 @@ function result(c) {
 const KINDS = [['', 'Every style'], ['lit', 'Litvish / yeshivish'], ['chas', 'Chassidish'], ['chabad', 'Chabad'], ['breslov', 'Breslov'], ['seph', 'Sephardic'], ['mo', 'Modern Orthodox'], ['hesder', 'Hesder'], ['dl', 'Religious Zionist'], ['chasneo', 'Neo-chassidish'], ['kiruv', 'New to learning'], ['rational', 'Rationalist'], ['lib', 'Open / liberal'], ['gap', 'Gap year']];
 function all() {
   show(`<div class="top"><button id="home">← Back</button></div><section class="poster"><h2 tabindex="-1" style="font-size:clamp(2rem,7vw,3.2rem)">All ${N} yeshivas</h2>
-    <div class="find"><input id="f" type="search" placeholder="Search a name or a town" aria-label="Search a name or a town">
+    ${MAP([[35, 31.5, '🕍', YESHIVAS.filter(y => y.land === 'il').length + ''], [-80, 40, '🗽', YESHIVAS.filter(y => y.land === 'us').length + '']], 'Map: yeshivas in Israel and in America')}<div class="find"><input id="f" type="search" placeholder="Search a name or a town" aria-label="Search a name or a town">
     <label>Where<select id="l"><option value="">Everywhere</option><option value="il">Israel</option><option value="us">America</option></select></label>
     <label>Style<select id="k">${KINDS.map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}</select></label>
-    <label>For<select id="w"><option value="">Everyone</option><option value="m">Men</option><option value="w">Women</option><option value="c">Both together</option></select></label></div>
+    <label>For<select id="w"><option value="">Everyone</option><option value="m">Men</option><option value="c">Coed</option></select></label></div>
     <p class="hint" id="n" role="status"></p><div class="list" id="list"></div></section>`, 'h2');
-  const v = id => $app.querySelector('#' + id).value, flat = s => s.toLowerCase().replace(/['’‘.-]/g, '');
-  const draw = () => { const f = flat(v('f').trim()), hit = YESHIVAS.filter(y => (!f || flat(y.name + ' ' + y.town + ' ' + y.what).includes(f)) && (!v('l') || y.land === v('l')) && (!v('k') || y.tags.includes(v('k'))) && (!v('w') || y.who === v('w'))).sort((a, b) => a.name.localeCompare(b.name));
+  const v = id => $app.querySelector('#' + id).value, flat = s => s.toLowerCase().replace(/['’‘.-]/g, ''), bones = s => flat(s).replace(/tz/g, 'ts').replace(/ch|kh/g, 'h').replace(/[aeiouy]/g, '').replace(/(.)\1/g, '$1');
+  // "meir yerushlaim" finds Mir Yerushalayim: every word as typed, or else every word by its consonants
+  const words = f => f.split(/\s+/).filter(Boolean), begins = (hay, w) => (' ' + hay).includes(' ' + w);
+  const draw = () => { const f = flat(v('f').trim()), text = y => y.name + ' ' + y.town + ' ' + y.what, exact = YESHIVAS.filter(y => words(f).every(w => flat(text(y)).includes(w))),
+    pool = exact.length > 0 && !/^me?i?rr?/.test(f) ? exact : YESHIVAS.filter(y => exact.includes(y) || words(f).every(w => bones(w) && (' ' + words(flat(y.name + ' ' + y.town)).map(bones).join(' ') + ' ').includes(' ' + bones(w) + ' '))), hit = pool.filter(y => (!v('l') || y.land === v('l')) && (!v('k') || y.tags.includes(v('k'))) && (!v('w') || y.who === v('w'))).sort((a, b) => (f ? begins(flat(b.name), f.split(' ')[0]) - begins(flat(a.name), f.split(' ')[0]) : 0) || a.name.localeCompare(b.name));
     $app.querySelector('#n').textContent = hit.length ? `${hit.length} yeshiva${hit.length === 1 ? '' : 's'}` : 'Nothing here. Try a shorter word.'; $app.querySelector('#list').innerHTML = hit.map(y => row(y)).join(''); };
+  $app.querySelectorAll('.pin').forEach((p, i) => p.onclick = () => { const s = $app.querySelector('#l'), w = ['il', 'us'][i]; s.value = s.value === w ? '' : w; if (s.value) flyTo($app, i); draw(); });
   on('#f', draw, 'input'); on('select', draw, 'change'); on('#home', () => answers.length ? go('#quiz') : go('#')); draw();
 }
 
