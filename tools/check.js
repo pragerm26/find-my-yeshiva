@@ -7,6 +7,7 @@ const Q = require('../quiz.js');
 const { state, next, percent, remark } = Q;
 
 const part = process.argv[2], does = p => !part || part === p;
+const noRoast = Y.filter(y => !y.diss).map(y => y.name); if (noRoast.length) { console.log('No roast for:', noRoast.join(', ')); process.exitCode = 1; }
 const TAGS = new Set(Y.flatMap(y => y.tags)), bad = new Set();
 const seeTags = g => Object.keys(g).forEach(k => { if (!k.startsWith('r:') && !TAGS.has(k)) bad.add(k); });
 Object.values(Q.SLIDES).forEach(s => { seeTags(s.lo); seeTags(s.hi); });

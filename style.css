@@ -224,3 +224,8 @@ body { transition: background-color .4s; }
 
 /* the pin's drop shape is behind, so its picture stands straight */
 .pin i { background: none; border: 0; border-radius: 0; transform: none; position: relative; z-index: 0; } .pin i::before { content: ''; position: absolute; inset: 0; z-index: -1; background: #fff; border: 3px solid var(--ink); border-radius: 50% 50% 50% 6px; transform: rotate(-45deg); } .pin.on i { background: none; } .pin.on i::before { background: #ffe38a; }
+
+/* the roast */
+.roast { display: flex; gap: 14px; align-items: center; background: #ffe0e8; border: 3px solid var(--ink); border-radius: 22px; padding: 14px 18px; margin: 16px 0; transform: rotate(-1deg); } .roast i { font-style: normal; font-size: 2.6rem; line-height: 1; animation: hop 1.1s ease-in-out infinite; } .roast p { margin: 0; font: 600 1.3rem/1.35 var(--head); } .roast b { display: block; font: 600 .9rem/1.4 var(--body); color: var(--red); }
+details.y summary { flex-wrap: wrap; } details.y summary q { flex-basis: 100%; order: 9; quotes: none; color: var(--mute); font-size: 1rem; line-height: 1.4; margin-top: 2px; }
+@media (prefers-reduced-motion: reduce) { .roast i { animation: none; } }

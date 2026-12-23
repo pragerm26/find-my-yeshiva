@@ -118,7 +118,7 @@ function ask() {
 const SCALES = [['R', 'Everybody\'s welcome to disagree', 'Very yeshivish'], ['Z', 'Israel? Politics? No', 'Flag cape'], ['C', 'What movie?', 'Has a degree'], ['B', 'Tell me what to do', 'Tzvei dinim'], ['M', 'Cool head', 'Sings, cries, sings'], ['S', 'Curfew is a feeling', 'Loud bell']];
 const WORDS = { lit: 'classic Litvish learning', chas: 'a real chassidus', chabad: 'Chabad', breslov: 'Breslov joy', seph: 'Sephardic pride', hesder: 'Torah and army together', dl: 'Rav Kook and the land', mo: 'Modern Orthodoxy', kiruv: 'a place built for newcomers', beginner: 'patience with beginners', rational: 'proof, please', rambam: 'the Rambam', mussar: 'working on your middos', halacha: 'practical halacha', lomdus: 'deep Gemara', brisk: 'two dinim in everything', thought: 'big ideas', sing: 'singing', warm: 'warm rebbeim', chill: 'room to breathe', strict: 'a serious schedule', big: 'a big, loud room', small: 'a place where they know your name', gap: 'a year in Israel', post: 'staying for the long run', college: 'a degree too', torahumadda: 'Torah Umadda', lib: 'an open tent', egal: 'egalitarian davening', nature: 'fresh air', beach: 'the sea', kotel: 'the Kotel', arts: 'art and music', kabbalah: 'secrets of the universe', volunteer: 'helping people', sports: 'basketball', army: 'the army', tanach: 'Tanach', yid: 'Yiddish', heimish: 'heimish vibes', elite: 'a hard bechina', chasneo: 'chassidus in sandals', antiz: 'zero compromise', quiet: 'quiet depth', loud: 'VOLUME', leadership: 'leading others', teach: 'teaching Torah', semicha: 'becoming a rabbi', pastoral: 'caring for people', he: 'learning in Hebrew', dikduk: 'perfect grammar', academic: 'manuscripts', secular: 'texts without a mechitza, or a God', engineering: 'engineering', egalish: 'everyone at one table' };
 
-const row = (y, pct) => `<details class="y"><summary>${pct ? `<em>${pct}%</em>` : ''}<b>${esc(y.name)}</b><span>${esc(y.town)}</span></summary><div><p>${esc(y.what)}</p><p><b>You belong here if:</b> ${esc(y.sign)}</p><a href="${esc(look(y))}" target="_blank" rel="noopener">Look it up</a></div></details>`;
+const row = (y, pct) => `<details class="y"><summary>${pct ? `<em>${pct}%</em>` : ''}<b>${esc(y.name)}</b><span>${esc(y.town)}</span><q>${esc(y.diss)}</q></summary><div><p>${esc(y.what)}</p><p><b>You belong here if:</b> ${esc(y.sign)}</p><a href="${esc(look(y))}" target="_blank" rel="noopener">Look it up</a></div></details>`;
 
 // hats, not confetti
 const rain = () => `<div class="rain" aria-hidden="true">${Array.from({ length: 26 }, (_, i) => `<i style="left:${(i * 37) % 100}%;--d:${(i * 0.13 % 1.6).toFixed(2)}s;--s:${1.4 + i % 4 * .35}rem;--r:${i % 2 ? 300 : -260}deg">${['🎩', '🎉', '📚', '🥨', '🎩', '⭐'][i % 6]}</i>`).join('')}</div>`;
@@ -133,6 +133,7 @@ function result(c) {
     <div class="stamp" aria-label="${pct} percent match"><b>${pct}%</b>MATCH</div>
     <p>Your yeshiva is</p><h2 tabindex="-1">${esc(y.name)}</h2><p class="town">${esc(y.town)}</p>
     <p class="what">${esc(y.what)}</p>
+    <div class="roast"><i aria-hidden="true">🔥</i><p><b>The roast</b>${esc(y.diss)}</p></div>
     <p class="sign"><b>You belong here because:</b> ${esc(y.sign)}</p>
     ${why.length ? `<h3 class="sub">You kept choosing</h3><ul class="why">${why.map(t => `<li>${esc(t[0].toUpperCase() + t.slice(1))}</li>`).join('')}</ul>` : ''}
     <h3 class="sub">Pack a bag</h3>${MAP([[...spot(y), '🏠', y.town.split(',')[0]]], 'Map: your yeshiva is in ' + y.town)}
@@ -145,7 +146,7 @@ function result(c) {
   setTimeout(() => flyTo($app, 0), 900);
   on('#again', () => { answers = []; ask(); }); on('#all', () => go('#all'));
   on('#share', async b => {
-    const url = location.href.split('#')[0] + '#from=' + y.i, text = `I belong in ${y.name} (${pct}% match). Where do you belong?`;
+    const url = location.href.split('#')[0] + '#from=' + y.i, text = `I belong in ${y.name} (${pct}% match). "${y.diss}" Where do you belong?`;
     try { if (navigator.share && matchMedia('(pointer: coarse)').matches) await navigator.share({ title: 'Find My Yeshiva', text, url }); else { await navigator.clipboard.writeText(text + ' ' + url); b.textContent = 'Copied! Now paste it'; $live.textContent = 'Copied'; } }
     catch (e) { if (e.name !== 'AbortError') prompt('Copy this:', text + ' ' + url); }
   });
@@ -162,7 +163,7 @@ function all() {
   const v = id => $app.querySelector('#' + id).value, flat = s => s.toLowerCase().replace(/['’‘.-]/g, ''), bones = s => flat(s).replace(/tz/g, 'ts').replace(/ch|kh/g, 'h').replace(/[aeiouy]/g, '').replace(/(.)\1/g, '$1');
   // "meir yerushlaim" finds Mir Yerushalayim: every word as typed, or else every word by its consonants
   const words = f => f.split(/\s+/).filter(Boolean), begins = (hay, w) => (' ' + hay).includes(' ' + w);
-  const draw = () => { const f = flat(v('f').trim()), text = y => y.name + ' ' + y.town + ' ' + y.what, exact = YESHIVAS.filter(y => words(f).every(w => flat(text(y)).includes(w))),
+  const draw = () => { const f = flat(v('f').trim()), text = y => y.name + ' ' + y.town + ' ' + y.what + ' ' + y.diss, exact = YESHIVAS.filter(y => words(f).every(w => flat(text(y)).includes(w))),
     pool = exact.length > 0 && !/^me?i?rr?/.test(f) ? exact : YESHIVAS.filter(y => exact.includes(y) || words(f).every(w => bones(w) && (' ' + words(flat(y.name + ' ' + y.town)).map(bones).join(' ') + ' ').includes(' ' + bones(w) + ' '))), hit = pool.filter(y => (!v('l') || y.land === v('l')) && (!v('k') || y.tags.includes(v('k'))) && (!v('w') || y.who === v('w'))).sort((a, b) => (f ? begins(flat(b.name), f.split(' ')[0]) - begins(flat(a.name), f.split(' ')[0]) : 0) || a.name.localeCompare(b.name));
     $app.querySelector('#n').textContent = hit.length ? `${hit.length} yeshiva${hit.length === 1 ? '' : 's'}` : 'Nothing here. Try a shorter word.'; $app.querySelector('#list').innerHTML = hit.map(y => row(y)).join(''); };
   $app.querySelectorAll('.pin').forEach((p, i) => p.onclick = () => { const s = $app.querySelector('#l'), w = ['il', 'us'][i]; s.value = s.value === w ? '' : w; if (s.value) flyTo($app, i); draw(); });
