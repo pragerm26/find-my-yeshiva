@@ -6,7 +6,7 @@ A funny quiz that matches you to one of 227 real yeshivas in Israel and America.
 
 - The questions change with your answers. After every answer all the yeshivas are ranked again, and that ranking picks the next question, the choices in it, the chavrusa cards, the this-or-that rounds and the secret letters.
 - After an update, raise the `?v=` number in index.html, so that nobody gets a mix of old and new files.
-- Six deep questions, taking turns between derech halimud (one month and one masechta, two men with one tallis) and hashkafa (Shakespeare, the seat next to you on the plane), are picked from nineteen: whichever split your front-runners best. What you did not pick counts too.
+- Six deep questions, taking turns between derech halimud (one month and one masechta, two men with one tallis) and hashkafa (Shakespeare, the seat next to you on the plane), are picked from eighteen: whichever split your front-runners best. What you did not pick counts too.
 - From Brisk to YCT: Litvish, chassidish, Chabad, Breslov, Sephardic, hesder, Modern Orthodox, rationalist, kiruv, open and egalitarian. Men's yeshivas, plus 27 coed ones on the far left (Conservative, Reform, Reconstructionist, Renewal, pluralistic, secular and a few more). A coed one only comes up for somebody who answers that way.
 - Every yeshiva gets a roast, with love. Tease the place, never a person.
 - Plain HTML, CSS and JavaScript. Nothing to install, and it saves and sends nothing about you.
