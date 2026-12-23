@@ -229,3 +229,10 @@ body { transition: background-color .4s; }
 .roast { display: flex; gap: 14px; align-items: center; background: #ffe0e8; border: 3px solid var(--ink); border-radius: 22px; padding: 14px 18px; margin: 16px 0; transform: rotate(-1deg); } .roast i { font-style: normal; font-size: 2.6rem; line-height: 1; animation: hop 1.1s ease-in-out infinite; } .roast p { margin: 0; font: 600 1.3rem/1.35 var(--head); } .roast b { display: block; font: 600 .9rem/1.4 var(--body); color: var(--red); }
 details.y summary { flex-wrap: wrap; } details.y summary q { flex-basis: 100%; order: 9; quotes: none; color: var(--mute); font-size: 1rem; line-height: 1.4; margin-top: 2px; }
 @media (prefers-reduced-motion: reduce) { .roast i { animation: none; } }
+
+/* how far up the mountain: a staircase, hardest on top */
+.climb { display: grid; gap: 8px; } .climb > p { margin: 0; font-size: 2rem; line-height: 1; text-align: right; }
+.climb .pk { display: flex; gap: 12px; align-items: center; text-align: left; background: #fff; border: 3px solid var(--ink); border-radius: 16px; padding: 11px 14px; min-height: 58px; color: var(--ink); font: 500 1.02rem/1.35 var(--body); margin-left: calc((5 - var(--n)) * 5%); } .climb .pk i { font-style: normal; font-size: 1.7rem; } .climb .pk:hover, .climb .pk[aria-pressed="true"] { background: #ffe38a; }
+/* window seats */
+.cabin { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 10px; background: #eef4fb; border: 3px solid var(--ink); border-radius: 26px; padding: 12px; }
+.cabin .pk { position: relative; display: grid; justify-items: center; align-content: center; gap: 6px; min-height: 142px; background: linear-gradient(#bfe6ff, #fff); border: 4px solid var(--ink); border-radius: 46% 46% 42% 42% / 38%; padding: 14px 8px 24px; color: var(--ink); font: 600 1rem/1.25 var(--body); text-align: center; } .cabin .pk i { font-style: normal; font-size: 2.2rem; line-height: 1; } .cabin .pk em { position: absolute; bottom: 7px; font: 600 .8rem/1 var(--body); color: var(--mute); } .cabin .pk:hover, .cabin .pk[aria-pressed="true"] { background: #ffe38a; }
